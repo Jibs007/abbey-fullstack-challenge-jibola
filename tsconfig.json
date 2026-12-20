@@ -15,7 +15,12 @@
       "ES2023",
       "DOM",
       "DOM.Iterable"
-    ]
+    ],
+    "paths": {
+      "@/*": [
+        "./client/src/*"
+      ]
+    }
   },
   "include": [
     "server",

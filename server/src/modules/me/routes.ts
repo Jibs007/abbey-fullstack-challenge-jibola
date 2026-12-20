@@ -1,31 +1,8 @@
 import type { User } from '@prisma/client';
 import { Router } from 'express';
-import { z } from 'zod';
-import { lagosDay } from '../../dates';
+import { profileSchema } from '../../../../shared/profile';
 import { db } from '../../db';
 import { HttpError } from '../../middleware/errors';
-import { STATES } from './states';
-
-const isAdult = (born: string) => {
-  const today = lagosDay(new Date());
-  return born <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}`;
-};
-
-const personName = z.string().trim().min(1).max(60);
-const profileBody = z.object({
-  firstName: personName,
-  lastName: personName,
-  phone: z
-    .string()
-    .transform((phone) => phone.replace(/[\s-]/g, '').replace(/^0/, '+234'))
-    .pipe(z.string().regex(/^\+234[789]\d{9}$/, 'Enter a Nigerian mobile number, like +234 803 123 4567')),
-  dateOfBirth: z.iso
-    .date()
-    .refine((born) => born >= '1900-01-01', 'Enter a real date of birth')
-    .refine(isAdult, 'You must be 18 or older'),
-  stateOfResidence: z.enum(STATES),
-  consent: z.literal(true, 'Please agree before continuing'),
-});
 
 /** Fields are picked one by one so the password hash can never slip out. */
 export const toPublicUser = (user: User) => ({
@@ -53,7 +30,7 @@ meRoutes.get('/', async (req, res) => {
 });
 
 meRoutes.patch('/profile', async (req, res) => {
-  const { consent: _, dateOfBirth, ...profile } = profileBody.parse(req.body);
+  const { consent: _, dateOfBirth, ...profile } = profileSchema.parse(req.body);
   const before = await currentUser(req.session.userId!);
   const user = await db.user.update({
     where: { id: before.id },

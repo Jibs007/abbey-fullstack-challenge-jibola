@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, Outlet } from 'react-router';
 import { api, ApiError } from './api';
+import { Button } from './components/ui/button';
 
 export type User = {
   id: string;
@@ -14,7 +15,7 @@ export type User = {
   onboardingStep: 'PROFILE' | 'LINK_BANK' | 'DONE';
 };
 
-const ME = ['me'];
+export const ME = ['me'];
 
 /** The logged-in user, or null when nobody is logged in. */
 export const useMe = () =>
@@ -49,19 +50,28 @@ export function useLogout() {
   });
 }
 
-/** Shows its pages only to logged-in users ("user") or only to visitors ("guest"). */
-export function Gate({ allow }: { allow: 'user' | 'guest' }) {
+const startOf = { PROFILE: '/onboarding/profile', LINK_BANK: '/onboarding/bank', DONE: '/' };
+
+// Who may open each group of pages. Linking a bank stays open later, to add more banks.
+const RULES = {
+  guest: (user: User | null) => !user,
+  profile: (user: User | null) => !!user && user.onboardingStep !== 'DONE',
+  bank: (user: User | null) => !!user && user.onboardingStep !== 'PROFILE',
+  app: (user: User | null) => user?.onboardingStep === 'DONE',
+};
+
+/** Shows its pages to the right people and sends everyone else to where they should be. */
+export function Gate({ allow }: { allow: keyof typeof RULES }) {
   const me = useMe();
   if (me.isPending) return <p className="p-10 text-soft" role="status">Loading…</p>;
   if (me.isError) {
     return (
       <div className="flex flex-col items-start gap-4 p-10" role="alert">
         <p>{me.error.message}</p>
-        <button className="rounded-xl border border-edge px-4 py-2" onClick={() => me.refetch()}>Try again</button>
+        <Button variant="outline" onClick={() => me.refetch()}>Try again</Button>
       </div>
     );
   }
-  if (allow === 'user' && !me.data) return <Navigate to="/login" replace />;
-  if (allow === 'guest' && me.data) return <Navigate to="/" replace />;
+  if (!RULES[allow](me.data)) return <Navigate to={me.data ? startOf[me.data.onboardingStep] : '/login'} replace />;
   return <Outlet />;
 }

@@ -15,7 +15,7 @@ const SLIDES: Slide[] = [
   {
     icon: PieChart,
     title: 'Your bank shows you a list. Mirror shows you what it adds up to.',
-    text: 'Link your Nigerian bank accounts, see every naira in and out, and find out where your money really goes.',
+    text: 'See every naira in and out, and find out where your money really goes.',
     caption: 'Your November, mirrored',
     card: (
       <>

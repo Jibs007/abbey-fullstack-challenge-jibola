@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Mirror is always dark, whatever the computer is set to. */
+@custom-variant dark (&:is(.dark, .dark *));
 
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
@@ -14,9 +18,29 @@
   --color-lime: #b6f23d;
   --color-lime-bright: #d4ff7a;
   --color-danger: #ff8f7a;
+
+  /* The names the shadcn/ui components look for. */
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-paper);
+  --color-primary: var(--color-lime);
+  --color-primary-foreground: var(--color-ink);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-paper);
+  --color-secondary: var(--color-line);
+  --color-secondary-foreground: var(--color-paper);
+  --color-accent: var(--color-line);
+  --color-accent-foreground: var(--color-paper);
+  --color-muted-foreground: var(--color-mute);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-edge);
+  --color-input: var(--color-edge);
+  --color-ring: var(--color-lime);
 }
 
 @layer base {
+  * {
+    @apply border-border;
+  }
   body {
     @apply bg-ink font-sans text-paper antialiased;
   }

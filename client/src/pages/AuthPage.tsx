@@ -10,6 +10,7 @@ import { MirrorCursor } from '../components/MirrorCursor';
 import { MirrorLogo } from '../components/MirrorLogo';
 import { PasswordStrength } from '../components/PasswordStrength';
 import { Showcase } from '../components/Showcase';
+import { Button } from '../components/ui/button';
 
 type Errors = { email?: string; password?: string; confirm?: string };
 
@@ -37,6 +38,9 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
   });
   const busy = submit.isPending || demo.isPending;
 
+  // A message disappears once its field is edited.
+  const clearError = (name: string) => setErrors((before) => ({ ...before, [name]: undefined }));
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -63,13 +67,13 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
         <Showcase />
         <p className="mt-auto flex items-center gap-2 text-[13px] text-mute">
           <ShieldCheck size={16} aria-hidden className="shrink-0" />
-          Bank connections by Mono. Mirror never sees your bank password.
+          Bank connections by Mono
         </p>
       </section>
 
       <main className="order-1 flex flex-[1_1_440px] flex-col items-center justify-center gap-10 px-6 py-10 sm:px-16 sm:py-12 lg:order-2">
         <MirrorLogo className="self-start lg:!hidden" />
-        <form noValidate onSubmit={onSubmit} className="flex w-full max-w-[400px] flex-col gap-5">
+        <form noValidate onSubmit={onSubmit} onChange={(event) => clearError((event.target as Element).getAttribute('name') ?? '')} className="flex w-full max-w-[400px] flex-col gap-5">
           <div>
             <h2 className="text-3xl">{signup ? 'Create your account' : 'Log in'}</h2>
             <p className="mt-2 text-[15px] text-soft">{signup ? 'It takes about a minute.' : 'Welcome back.'}</p>
@@ -91,28 +95,29 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
             <Field label="Confirm password" icon={Lock} name="confirm" type="password" placeholder="Type it again" autoComplete="new-password" error={errors.confirm} />
           )}
           {general && <p role="alert" className="text-sm text-danger">{general}</p>}
-          <button disabled={busy} className="flex items-center justify-center gap-2 rounded-xl bg-lime p-[15px] text-[15px] font-semibold text-ink hover:bg-lime-bright disabled:opacity-60">
+          <Button size="lg" disabled={busy}>
             {submit.isPending ? 'One moment…' : signup ? 'Create account' : 'Log in'}
-            <ArrowRight size={18} aria-hidden />
-          </button>
+            <ArrowRight aria-hidden />
+          </Button>
           {config.data?.demoMode && (
             <>
               <div className="flex items-center gap-3 text-[13px] text-mute before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
                 or
               </div>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="lg"
                 disabled={busy}
                 onClick={() => {
                   setErrors({});
                   submit.reset();
                   demo.mutate(undefined);
                 }}
-                className="flex items-center justify-center gap-2 rounded-xl border border-edge p-3.5 text-[15px] font-medium hover:border-mute disabled:opacity-60"
               >
-                <Sparkles size={17} aria-hidden className="text-lime" />
+                <Sparkles aria-hidden className="text-lime" />
                 {demo.isPending ? 'One moment…' : 'Use demo account'}
-              </button>
+              </Button>
             </>
           )}
           <p className="text-center text-sm text-soft">
