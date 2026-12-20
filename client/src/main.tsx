@@ -53,6 +53,7 @@ createRoot(document.getElementById('root')!).render(
       </BrowserRouter>
       <Toaster
         position="bottom-right"
+        mobileOffset={{ bottom: 88 }}
         toastOptions={{ style: { background: 'var(--color-card)', color: 'var(--color-paper)', borderColor: 'var(--color-edge)' } }}
       />
     </QueryClientProvider>

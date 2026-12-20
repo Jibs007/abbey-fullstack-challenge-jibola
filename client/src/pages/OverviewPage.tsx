@@ -20,7 +20,7 @@ const heading = 'font-sans text-[17px] font-semibold tracking-normal';
 
 function Balances({ accounts, total, selected }: { accounts: Account[]; total: number; selected?: Account }) {
   return (
-    <section aria-label="Balances" className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
+    <section aria-label="Balances" className="grid gap-3 sm:gap-4 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
       <div className="rounded-2xl bg-lime p-5.5 text-on-lime">
         <p className="text-xs font-semibold tracking-[0.06em] uppercase">{selected ? `${selected.institutionName} balance` : 'Total balance'}</p>
         <p className="mt-2.5 font-display text-4xl font-semibold tracking-[-0.02em]">{naira(selected ? (selected.balanceKobo ?? 0) : total)}</p>
@@ -28,24 +28,26 @@ function Balances({ accounts, total, selected }: { accounts: Account[]; total: n
           {selected ? `Account ••${selected.last4}` : `Across ${accounts.length} linked ${accounts.length === 1 ? 'account' : 'accounts'}`}
         </p>
       </div>
-      {accounts.map((account) => (
-        <Link key={account.id} to={`/accounts/${account.id}`} className={`${card} p-5.5 hover:border-mute`}>
-          <span className="flex items-center gap-2.5 text-xs text-mute">
-            <BankLogo name={account.institutionName} />
-            <span className="min-w-0 flex-1 truncate tracking-[0.06em] uppercase">{account.institutionName}</span>
-            {account.source === 'PRACTICE' ? (
-              <Badge variant="outline" className="text-soft">Practice</Badge>
-            ) : (
-              account.lastSyncedAt && <span className="shrink-0">{timeAgo(account.lastSyncedAt)}</span>
-            )}
-          </span>
-          <span className="mt-3 block font-display text-3xl font-semibold tracking-[-0.02em]">{account.balanceKobo === null ? '–' : naira(account.balanceKobo)}</span>
-          <span className="mt-1.5 flex items-center justify-between gap-3 text-[13px] text-soft">
-            {[account.type, `••${account.last4}`].filter(Boolean).join(' ')}
-            <span className="flex items-center gap-1.5">Transactions <ArrowRight size={14} aria-hidden /></span>
-          </span>
-        </Link>
-      ))}
+      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 max-sm:scroll-px-4 sm:contents">
+        {accounts.map((account) => (
+          <Link key={account.id} to={`/accounts/${account.id}`} className={`${card} p-5.5 hover:border-mute max-sm:min-w-[82%] max-sm:flex-1 max-sm:snap-start`}>
+            <span className="flex items-center gap-2.5 text-xs text-mute">
+              <BankLogo name={account.institutionName} />
+              <span className="min-w-0 flex-1 truncate tracking-[0.06em] uppercase">{account.institutionName}</span>
+              {account.source === 'PRACTICE' ? (
+                <Badge variant="outline" className="text-soft">Practice</Badge>
+              ) : (
+                account.lastSyncedAt && <span className="shrink-0">{timeAgo(account.lastSyncedAt)}</span>
+              )}
+            </span>
+            <span className="mt-3 block font-display text-3xl font-semibold tracking-[-0.02em]">{account.balanceKobo === null ? '–' : naira(account.balanceKobo)}</span>
+            <span className="mt-1.5 flex items-center justify-between gap-3 text-[13px] text-soft">
+              {[account.type, `••${account.last4}`].filter(Boolean).join(' ')}
+              <span className="flex items-center gap-1.5">Transactions <ArrowRight size={14} aria-hidden /></span>
+            </span>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }

@@ -100,9 +100,9 @@ function Invites({ incoming, outgoing }: { incoming: Partner[]; outgoing: { part
 
 function Stat({ label, children, highlight }: { label: string; children: string; highlight?: boolean }) {
   return (
-    <div className="rounded-xl border border-line bg-ink p-4">
+    <div className="rounded-xl border border-line bg-ink p-3.5 sm:p-4">
       <h3 className="truncate text-xs tracking-[0.06em] text-mute uppercase">{label}</h3>
-      <p className={`mt-2 font-display text-2xl font-semibold tracking-[-0.02em] ${highlight ? 'text-brand' : ''}`}>{children}</p>
+      <p className={`mt-2 font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] ${highlight ? 'text-brand' : ''}`}>{children}</p>
     </div>
   );
 }
@@ -188,7 +188,7 @@ function PartnerCard({ partner: { partnershipId, user, myShare, since } }: { par
       {comparison.isError && <ErrorNote error={comparison.error} retry={comparison.refetch} />}
       {comparison.data && (
         <>
-          <div className="grid gap-3.5 min-[480px]:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-4">
             <Stat label="You spent">{naira(comparison.data.me.totals!.spentKobo)}</Stat>
             <Stat label={`${name} spent`}>{comparison.data.partner.totals ? naira(comparison.data.partner.totals.spentKobo) : 'Private'}</Stat>
             <Stat label="You saved" highlight>{saved(comparison.data.me.savedPercent)}</Stat>

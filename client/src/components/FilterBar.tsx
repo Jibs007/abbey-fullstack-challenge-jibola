@@ -28,7 +28,7 @@ function CustomRange({ filters }: { filters: Filters }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" aria-pressed={!!filters.custom} className="h-11 rounded-xl aria-pressed:border-brand aria-pressed:text-brand">
-          <CalendarRange aria-hidden />{filters.custom ? filters.title : 'Custom range'}
+          <CalendarRange aria-hidden /><span className="max-sm:sr-only">{filters.custom ? filters.title : 'Custom range'}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="rounded-xl">
@@ -45,11 +45,12 @@ function CustomRange({ filters }: { filters: Filters }) {
 export function PeriodFilter({ filters }: { filters: Filters }) {
   return (
     <>
-      <div role="group" aria-label="Period" className="flex gap-1 rounded-xl border border-line bg-card p-1">
+      <div role="group" aria-label="Period" className="flex gap-1 rounded-xl border border-line bg-card p-1 max-sm:order-last max-sm:w-full">
         {PERIODS.map(({ id, label }) => (
           <Button
             key={id}
             size="sm"
+            className="max-sm:flex-1"
             variant={filters.period === id ? 'default' : 'ghost'}
             aria-pressed={filters.period === id}
             onClick={() => filters.setPeriod(id)}
@@ -65,9 +66,9 @@ export function PeriodFilter({ filters }: { filters: Filters }) {
 
 export function FilterBar({ filters, accounts }: { filters: Filters; accounts: Account[] }) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
       <Select value={filters.account} onValueChange={filters.setAccount}>
-        <SelectTrigger aria-label="Account" className="min-w-44 data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="Account" className="min-w-44 data-[size=default]:h-11 max-sm:flex-1"><SelectValue /></SelectTrigger>
         <SelectContent position="popper">
           <SelectItem value="all">All accounts</SelectItem>
           {accounts.map((account) => (

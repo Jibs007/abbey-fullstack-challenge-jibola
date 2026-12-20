@@ -1,20 +1,17 @@
 import { Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
 import { Button } from './ui/button';
 
+function toggle() {
+  const dark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+}
+
 export function ThemeToggle() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
-  const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
-
-  function toggle() {
-    document.documentElement.classList.toggle('dark', !dark);
-    localStorage.setItem('theme', dark ? 'light' : 'dark');
-    setDark(!dark);
-  }
-
+  const label = 'Switch between light and dark mode';
   return (
     <Button type="button" variant="ghost" size="icon" aria-label={label} title={label} onClick={toggle}>
-      {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+      <Sun aria-hidden className="hidden dark:block" />
+      <Moon aria-hidden className="dark:hidden" />
     </Button>
   );
 }

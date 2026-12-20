@@ -79,7 +79,7 @@ function SearchBox({ filters }: { filters: Filters }) {
   }, [text, q, setQ]);
   useEffect(() => setText((current) => (current.trim() === q ? current : q)), [q]);
   return (
-    <div className="relative min-w-56 flex-1">
+    <div className="relative min-w-56 flex-1 max-sm:basis-full">
       <Search size={17} aria-hidden className="pointer-events-none absolute top-1/2 left-4 z-10 -translate-y-1/2 text-mute" />
       <Input type="search" aria-label="Search transactions" placeholder="Search, e.g. Bolt" maxLength={100} value={text} onChange={(event) => setText(event.target.value)} className="h-11 pl-11" />
     </div>
@@ -95,7 +95,7 @@ function DayTable({ day, items, showBank }: { day: string; items: Transaction[];
           <TableHeader>
             <TableRow className="border-line bg-panel hover:bg-panel">
               <TableHead className="pl-4.5 text-xs tracking-[0.06em] text-mute uppercase">Description</TableHead>
-              <TableHead className="w-32 text-xs tracking-[0.06em] text-mute uppercase sm:w-44">Category</TableHead>
+              <TableHead className="w-44 text-xs tracking-[0.06em] text-mute uppercase max-sm:hidden">Category</TableHead>
               <TableHead className="w-20 text-xs tracking-[0.06em] text-mute uppercase max-sm:hidden">Time</TableHead>
               <TableHead className="w-28 pr-4.5 text-right text-xs tracking-[0.06em] text-mute uppercase sm:w-36">Amount</TableHead>
             </TableRow>
@@ -106,8 +106,9 @@ function DayTable({ day, items, showBank }: { day: string; items: Transaction[];
                 <TableCell className="py-3.5 pl-4.5 font-medium whitespace-normal">
                   <span className="break-words">{tx.narration}</span>
                   {showBank && tx.bankLink && <span className="block text-xs font-normal text-mute">{tx.bankLink.institutionName}</span>}
+                  <span className="mt-2 block sm:hidden"><CategoryPicker tx={tx} /></span>
                 </TableCell>
-                <TableCell><CategoryPicker tx={tx} /></TableCell>
+                <TableCell className="max-sm:hidden"><CategoryPicker tx={tx} /></TableCell>
                 <TableCell className="text-mute max-sm:hidden">{lagosTime(tx.date)}</TableCell>
                 <TableCell className={`pr-4.5 text-right ${tx.type === 'CREDIT' ? 'font-medium text-brand' : ''}`}>
                   {tx.type === 'CREDIT' ? '+' : '−'}{naira(tx.amountKobo)}
@@ -190,7 +191,7 @@ export function TransactionsPage() {
             {account && <BankLogo name={account.institutionName} />}
             {account ? `${account.institutionName} transactions` : 'All transactions'}
           </h1>
-          <p className="mt-1 font-display text-[44px] leading-tight font-semibold tracking-[-0.02em]">{balance === null ? '–' : naira(balance)}</p>
+          <p className="mt-1 font-display text-4xl sm:text-[44px] leading-tight font-semibold tracking-[-0.02em]">{balance === null ? '–' : naira(balance)}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-mute">
             {account ? `${[account.type, `••${account.last4}`].filter(Boolean).join(' ')}` : `${accounts.length} linked ${accounts.length === 1 ? 'account' : 'accounts'}`}
             {account?.source === 'PRACTICE' && <Badge variant="outline" className="text-soft">Practice</Badge>}
@@ -207,7 +208,7 @@ export function TransactionsPage() {
           <div role="search" className="flex flex-wrap items-center gap-2.5">
             <SearchBox key={id} filters={filters} />
             <Select value={filters.type || 'all'} onValueChange={filters.setType}>
-              <SelectTrigger aria-label="Type" className="data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Type" className="data-[size=default]:h-11 max-sm:flex-1"><SelectValue /></SelectTrigger>
               <SelectContent position="popper">
                 <SelectItem value="all">In & out</SelectItem>
                 <SelectItem value="CREDIT">Money in</SelectItem>
@@ -215,7 +216,7 @@ export function TransactionsPage() {
               </SelectContent>
             </Select>
             <Select value={filters.category || 'all'} onValueChange={filters.setCategory}>
-              <SelectTrigger aria-label="Category" className="data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Category" className="data-[size=default]:h-11 max-sm:flex-1"><SelectValue /></SelectTrigger>
               <SelectContent position="popper" className="max-h-72">
                 <SelectItem value="all">All categories</SelectItem>
                 {CATEGORY_IDS.map((category) => <SelectItem key={category} value={category}>{CATEGORY_STYLE[category].label}</SelectItem>)}
