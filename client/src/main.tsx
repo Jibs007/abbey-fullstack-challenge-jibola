@@ -1,15 +1,25 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { Gate } from './auth';
+import { ApiError } from './api';
+import { Gate, ME } from './auth';
+import { AppLayout } from './components/AppLayout';
 import './index.css';
 import { AuthPage } from './pages/AuthPage';
-import { HomePage } from './pages/HomePage';
+import { ComingNextPage } from './pages/ComingNextPage';
 import { LinkBankPage } from './pages/LinkBankPage';
+import { OverviewPage } from './pages/OverviewPage';
 import { ProfilePage } from './pages/ProfilePage';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+const queryClient: QueryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 401) queryClient.setQueryData(ME, null);
+    },
+  }),
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -27,7 +37,12 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/onboarding/bank" element={<LinkBankPage />} />
           </Route>
           <Route element={<Gate allow="app" />}>
-            <Route path="/" element={<HomePage />} />
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<OverviewPage />} />
+              <Route path="/accounts/:id" element={<ComingNextPage title="Transactions" />} />
+              <Route path="/categories" element={<ComingNextPage title="Categories" />} />
+              <Route path="/partners" element={<ComingNextPage title="Money partner" />} />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

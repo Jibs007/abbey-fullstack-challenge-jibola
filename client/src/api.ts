@@ -20,7 +20,7 @@ export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: 
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => {
-    throw offline; // the dev proxy answers with plain text when the API is down
+    throw offline;
   });
   if (!res.ok) throw new ApiError(res.status, data.error.code, data.error.message, data.error.field);
   return data;

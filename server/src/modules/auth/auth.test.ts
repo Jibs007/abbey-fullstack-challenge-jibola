@@ -42,7 +42,7 @@ test('register, log out, log in', async () => {
   expect((await me(first)).status).toBe(200);
 
   expect((await post('/logout', {}, first)).status).toBe(204);
-  expect((await me(first)).status).toBe(401); // the old cookie is dead, not just cleared
+  expect((await me(first)).status).toBe(401);
 
   const loggedIn = await post('/login', { email: email.toUpperCase(), password });
   expect(loggedIn.status).toBe(200);

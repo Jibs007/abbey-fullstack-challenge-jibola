@@ -2,7 +2,6 @@ import { db } from '../../db';
 import { classify } from '../transactions/categorise';
 import { generatePractice } from './generate';
 
-/** Replaces the user's practice banks and their transactions. Real linked banks are left alone. */
 export async function resetPractice(user: { id: string; email: string }, months: number) {
   const userId = user.id;
   const source = 'PRACTICE' as const;

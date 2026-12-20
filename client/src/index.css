@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Mirror is always dark, whatever the computer is set to. */
 @custom-variant dark (&:is(.dark, .dark *));
 
 @theme {
@@ -19,7 +18,6 @@
   --color-lime-bright: #d4ff7a;
   --color-danger: #ff8f7a;
 
-  /* The names the shadcn/ui components look for. */
   --color-background: var(--color-ink);
   --color-foreground: var(--color-paper);
   --color-primary: var(--color-lime);
@@ -38,6 +36,9 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
   * {
     @apply border-border;
   }
@@ -48,6 +49,9 @@
   h2 {
     @apply font-display font-semibold tracking-[-0.03em];
   }
+  code {
+    @apply rounded-md border border-edge bg-ink px-1.5 py-0.5 font-mono text-[13px] text-paper;
+  }
   button:not(:disabled) {
     cursor: pointer;
   }
@@ -57,7 +61,6 @@
   }
 }
 
-/* Chrome paints autofilled boxes pale blue, and only an inset shadow can cover it. */
 input:-webkit-autofill {
   -webkit-text-fill-color: var(--color-paper);
   caret-color: var(--color-paper);
@@ -93,4 +96,8 @@ input:-webkit-autofill {
   .slide[data-active='true'] .grow-bar {
     transition: none;
   }
+}
+
+#mono-connect--frame-id {
+  color-scheme: light;
 }

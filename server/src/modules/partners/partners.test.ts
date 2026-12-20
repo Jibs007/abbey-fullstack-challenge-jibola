@@ -47,11 +47,10 @@ test('partners share totals only with consent, and only while they are partners'
   const invite = await ada.call('POST', '/partners/invite', { email: tunde.email });
   expect(invite.status).toBe(201);
   const path = `/partners/${invite.body.partnershipId}`;
-  expect((await ada.call('GET', compare)).status).toBe(403); // not accepted yet
+  expect((await ada.call('GET', compare)).status).toBe(403);
   expect((await tunde.call('POST', '/partners/invite', { email: ada.email })).status).toBe(409);
   expect((await ada.call('POST', '/partners/invite', { email: ada.email })).status).toBe(400);
 
-  // Nobody can accept, change or delete on someone else's behalf.
   expect((await ada.call('POST', `${path}/accept`)).status).toBe(404);
   expect((await eve.call('POST', `${path}/accept`)).status).toBe(404);
   expect((await eve.call('PATCH', path, { share: 'TOTALS' })).status).toBe(404);
@@ -63,7 +62,6 @@ test('partners share totals only with consent, and only while they are partners'
   expect(percentages.body.partner.byCategory.length).toBeGreaterThan(0);
   expect(JSON.stringify(percentages.body.partner)).not.toMatch(/Kobo|narration|txCount/);
 
-  // Ada changes what Ada shares, which must not widen what she sees of Tunde.
   await ada.call('PATCH', path, { share: 'TOTALS' });
   expect((await ada.call('GET', compare)).body.partner.totals).toBeNull();
   await tunde.call('PATCH', path, { share: 'TOTALS' });
@@ -84,7 +82,7 @@ test('people only see their own transactions', async () => {
   await other.call('DELETE', '/transactions');
   expect((await owner.call('GET', list)).body.total).toBe(created);
   await owner.call('POST', '/practice/generate', { months: 1 });
-  expect((await owner.call('GET', list)).body.total).toBe(created); // replaced, not doubled
+  expect((await owner.call('GET', list)).body.total).toBe(created);
 });
 
 test('onboarding: profile first, then banks', async () => {
@@ -114,7 +112,6 @@ test('accounts, filters, paging and category corrections', async () => {
   expect(accounts).toHaveLength(2);
   expect(totalBalanceKobo).toBe(accounts[0].balanceKobo + accounts[1].balanceKobo);
 
-  // Each bank's figures add up to the whole, and a stranger's bank shows nothing.
   const all = await list('limit=100');
   const [one, two] = [await list(`account=${accounts[0].id}`), await list(`account=${accounts[1].id}`)];
   expect(one.total + two.total).toBe(all.total);
@@ -142,7 +139,6 @@ test('accounts, filters, paging and category corrections', async () => {
   expect((await owner.call('PATCH', `/transactions/${pg.id}`, { category: 'nonsense' })).status).toBe(400);
   expect((await owner.call('PATCH', `/transactions/${pg.id}`, { category: 'bills', applyToSimilar: true })).body.updated).toBe(1);
 
-  // "Always" moves every similar one, and is remembered for new transactions, for this user only.
   const bolt = await list('q=bolt%20ride');
   const moved = await owner.call('PATCH', `/transactions/${bolt.items[0].id}`, { category: 'savings', applyToSimilar: true });
   expect(moved.body.updated).toBe(bolt.total);

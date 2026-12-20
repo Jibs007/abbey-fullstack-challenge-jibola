@@ -1,34 +1,31 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Landmark, Search, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api';
 import { ME, useMe } from '../auth';
 import { OnboardingLayout } from '../components/OnboardingLayout';
 import { Button } from '../components/ui/button';
+import { useAccounts } from '../data';
 import { naira } from '../money';
+import { useMonoLink } from '../useMonoLink';
 
-export type Account = {
-  id: string;
-  institutionName: string | null;
-  accountName: string | null;
-  last4: string | null;
-  type: string | null;
-  balanceKobo: number | null;
-  lastSyncedAt: string | null;
-  source: 'MONO' | 'PRACTICE';
-};
-
-const BANKS = ['GTBank', 'Access Bank', 'Zenith Bank', 'UBA', 'First Bank', 'Kuda', 'Fidelity', 'Stanbic IBTC'];
+const BANKS = [
+  { name: 'GTBank', id: '5f2d08be60b92e2888287702', auth_method: 'internet_banking' },
+  { name: 'Access Bank', id: '5f2d08bf60b92e2888287703', auth_method: 'internet_banking' },
+  { name: 'Zenith Bank', id: '5f2d08c060b92e288828770b', auth_method: 'mobile_banking' },
+  { name: 'Sterling Bank', id: '5f5a530b0221b6559aadf14b', auth_method: 'mobile_banking' },
+  { name: 'FCMB', id: '5f2d08c060b92e2888287708', auth_method: 'mobile_banking' },
+  { name: 'Kuda', id: '5f2d08bf60b92e2888287704', auth_method: 'internet_banking' },
+  { name: 'Fidelity', id: '5f2d08c060b92e288828770c', auth_method: 'internet_banking' },
+  { name: 'Stanbic IBTC', id: '5f2d08c060b92e2888287706', auth_method: 'internet_banking' },
+];
 
 export function LinkBankPage() {
   const { data: user } = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const banks = useQuery({
-    queryKey: ['accounts'],
-    queryFn: () => api<{ accounts: Account[]; totalBalanceKobo: number }>('GET', '/accounts'),
-  });
-  // Practice data and skipping both finish onboarding, then open the overview.
+  const banks = useAccounts();
+  const mono = useMonoLink();
   const finish = useMutation({
     mutationFn: async (path: '/practice/generate' | '/me/onboarding/complete') => {
       await api('POST', path, {});
@@ -85,18 +82,39 @@ export function LinkBankPage() {
         </p>
       </div>
       <h2 className="font-sans text-xs font-normal tracking-[0.06em] text-mute uppercase">Popular banks</h2>
-      {/* Bank linking is switched on with the Mono integration. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {BANKS.map((name) => (
-          <Button key={name} variant="outline" disabled className="h-auto flex-col items-start gap-2 rounded-[14px] bg-card p-4">
-            <Landmark aria-hidden className="text-lime" />{name}
-          </Button>
-        ))}
+        {BANKS.map(({ name, ...institution }) => {
+          const isLinked = accounts.some((a) => a.source === 'MONO' && a.institutionName?.toLowerCase().startsWith(name.toLowerCase()));
+          return (
+            <Button
+              key={name}
+              variant="outline"
+              disabled={!mono.enabled || mono.busy}
+              onClick={() => mono.open(institution)}
+              className={`h-auto flex-col items-start gap-2 rounded-[14px] p-4 ${isLinked ? 'border-lime dark:border-lime' : ''}`}
+            >
+              <Landmark aria-hidden className="text-lime" />
+              <span className="font-semibold">{name}</span>
+              <span className={`text-xs font-normal ${isLinked ? 'text-lime' : 'text-mute'}`}>{isLinked ? '✓ Linked' : 'Connect'}</span>
+            </Button>
+          );
+        })}
       </div>
-      <Button size="lg" disabled><Search aria-hidden />Search all banks with Mono</Button>
-      <p className="rounded-[14px] border border-dashed border-edge px-4 py-3.5 text-sm text-soft">
-        Bank linking isn't configured yet. You can explore Mirror with practice data: two made-up banks and six months of spending.
-      </p>
+      <Button size="lg" disabled={!mono.enabled || mono.busy} onClick={() => mono.open()}>
+        <Search aria-hidden />Search all banks with Mono
+      </Button>
+      <p role="status" className="text-sm text-lime empty:hidden">{mono.message}</p>
+      {mono.error && <p role="alert" className="text-sm text-danger">{mono.error}</p>}
+      <div className="rounded-[14px] border border-dashed border-lime/25 bg-card px-4 py-3.5 text-sm leading-relaxed text-soft">
+        {mono.enabled ? (
+          <>
+            <strong className="text-paper">Sandbox:</strong> no real bank details needed. Pick a bank, choose <code>Success</code>, then{' '}
+            <code>Available</code>, then the naira account. If Mono asks for a login, use <code>user_good</code> / <code>123456</code>.
+          </>
+        ) : (
+          'Bank linking is not configured. You can explore Mirror with practice data: two made-up banks and six months of spending.'
+        )}
+      </div>
       {finish.isError && <p role="alert" className="text-sm text-danger">{finish.error.message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {linked ? <span /> : (

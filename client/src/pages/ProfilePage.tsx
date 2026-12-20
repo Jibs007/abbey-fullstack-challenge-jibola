@@ -10,7 +10,6 @@ import { OnboardingLayout } from '../components/OnboardingLayout';
 import { Button } from '../components/ui/button';
 import { Checkbox } from '../components/ui/checkbox';
 
-/** Types the slashes: "14051996" becomes "14/05/1996". */
 const formatDate = (typed: string) =>
   typed.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2');
 const toIso = (date: string) => date.split('/').reverse().join('-');
@@ -23,7 +22,6 @@ export function ProfilePage() {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [born, setBorn] = useState(user?.dateOfBirth ? fromIso(user.dateOfBirth) : '');
 
-  // A message disappears once its field is edited.
   const clearError = (name: string) => setErrors((before) => ({ ...before, [name]: undefined }));
 
   const save = useMutation({

@@ -34,10 +34,6 @@ export type Summary = ReturnType<typeof summarise>;
 
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
-/**
- * What a partner may see. Fields are picked one by one so nothing new leaks by default, and
- * percentages are whole numbers because exact ratios could be worked back into amounts.
- */
 export function partnerView({ totals, byCategory }: Summary, share: 'PERCENTAGES' | 'TOTALS') {
   const showAmounts = share === 'TOTALS';
   return {

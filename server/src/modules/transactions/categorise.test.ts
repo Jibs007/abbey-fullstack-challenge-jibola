@@ -2,12 +2,12 @@ import { expect, test } from 'vitest';
 import { categorise, classify, ruleKey } from './categorise';
 
 test.each([
-  ['GLOVO LAGOS', 'food'], // contains "glo"
+  ['GLOVO LAGOS', 'food'],
   ['GLO DATA BUNDLE', 'bills'],
   ['MTN08031234567', 'bills'],
   ['BOLT FOOD LAGOS', 'food'],
   ['BOLT RIDE LAGOS', 'transport'],
-  ['PRIVATE CURRENT ACCOUNT', 'other'], // contains "vat" and "rent"
+  ['PRIVATE CURRENT ACCOUNT', 'other'],
   ['NIP TRANSFER CHARGE', 'fees'],
   ['NIP TRF TO ADEBAYO O.', 'transfers'],
   ['PG00001', 'other'],
@@ -30,7 +30,7 @@ test('credits are income unless they are transfers', () => {
 test.each([
   ['POS PURCHASE CHICKEN REPUBLIC LEKKI', 'chicken republic lekki'],
   ['PG00001', 'pg#'],
-  ['WEB PMT REF 77812009', ''], // only a number is left, so there is nothing safe to match on
+  ['WEB PMT REF 77812009', ''],
 ])('rule key of %s is "%s"', (narration, key) => {
   expect(ruleKey(narration)).toBe(key);
 });

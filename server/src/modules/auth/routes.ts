@@ -14,7 +14,6 @@ import { toPublicUser } from '../me/routes';
 const email = z.string().trim().toLowerCase().pipe(z.email());
 const registerBody = z.object({
   email,
-  // bcrypt ignores everything after 72 bytes, so longer passwords are refused.
   password: z
     .string()
     .refine(isStrongPassword, 'Use 8+ characters with upper and lower case, a number and a symbol')
@@ -22,7 +21,6 @@ const registerBody = z.object({
 });
 const loginBody = z.object({ email, password: z.string() });
 
-// Compared against when the email is unknown, so both failures take equally long.
 const dummyHash = bcrypt.hashSync('no-such-user', 10);
 
 const limiter = rateLimit({
@@ -33,7 +31,6 @@ const limiter = rateLimit({
   message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts, try again later' } },
 });
 
-// A fresh session id on login stops an attacker reusing one they planted earlier.
 async function startSession(req: Request, userId: string) {
   await promisify(req.session.regenerate).call(req.session);
   req.session.userId = userId;
@@ -76,7 +73,7 @@ authRoutes.post('/logout', async (req, res) => {
 
 authRoutes.post('/demo', limiter, async (req, res) => {
   if (!config.demoMode) throw new HttpError(404, 'NOT_FOUND', 'No such endpoint');
-  const user = await db.user.findUnique({ where: { email: 'ada@demo.test' } });
+  const user = await db.user.findUnique({ where: { email: 'ada@example.com' } });
   if (!user) throw new HttpError(503, 'DEMO_NOT_READY', 'Demo data is missing, run npm run db:seed');
   await startSession(req, user.id);
   res.json({ user: toPublicUser(user) });

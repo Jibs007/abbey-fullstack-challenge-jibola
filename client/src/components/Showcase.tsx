@@ -78,7 +78,6 @@ const SLIDES: Slide[] = [
   },
 ];
 
-/** The moving side of the sign up page. It waits while someone hovers, and starts paused if they prefer less motion. */
 export function Showcase() {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -92,7 +91,6 @@ export function Showcase() {
 
   return (
     <div className="flex flex-1 flex-col gap-8" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-      {/* All slides share one grid cell, so the tallest sets the height and nothing jumps. */}
       <div className="grid">
         {SLIDES.map(({ icon: Icon, title, text, caption, card }, i) => (
           <div

@@ -1,10 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { isStrongPassword } from '../../../shared/password';
-import { api, ApiError } from '../api';
+import { ApiError } from '../api';
 import { useLogin } from '../auth';
+import { useConfig } from '../data';
 import { Field } from '../components/Field';
 import { MirrorCursor } from '../components/MirrorCursor';
 import { MirrorLogo } from '../components/MirrorLogo';
@@ -32,13 +32,9 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
   const [password, setPassword] = useState('');
   const submit = useLogin(signup ? '/auth/register' : '/auth/login');
   const demo = useLogin('/auth/demo');
-  const config = useQuery({
-    queryKey: ['config'],
-    queryFn: () => api<{ demoMode: boolean }>('GET', '/config'),
-  });
+  const config = useConfig();
   const busy = submit.isPending || demo.isPending;
 
-  // A message disappears once its field is edited.
   const clearError = (name: string) => setErrors((before) => ({ ...before, [name]: undefined }));
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -52,7 +48,6 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
     if (Object.keys(found).length === 0) submit.mutate({ email: value('email'), password: value('password') });
   }
 
-  // Server errors about one field go under that field, the rest go above the button.
   const failure = submit.error ?? demo.error;
   const field = failure instanceof ApiError && (failure.code === 'EMAIL_TAKEN' ? 'email' : failure.field);
   const errorFor = (name: 'email' | 'password') => errors[name] ?? (field === name ? failure?.message : undefined);

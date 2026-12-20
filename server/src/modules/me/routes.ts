@@ -4,7 +4,6 @@ import { profileSchema } from '../../../../shared/profile';
 import { db } from '../../db';
 import { HttpError } from '../../middleware/errors';
 
-/** Fields are picked one by one so the password hash can never slip out. */
 export const toPublicUser = (user: User) => ({
   id: user.id,
   email: user.email,

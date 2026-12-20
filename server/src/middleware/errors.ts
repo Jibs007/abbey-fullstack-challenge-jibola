@@ -24,7 +24,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     res.status(err.status).json({ error: { code: err.code, message: err.message } });
     return;
   }
-  // Express's own body parser errors, such as malformed JSON.
   if (err.expose && err.status < 500) {
     res.status(err.status).json({ error: { code: 'BAD_REQUEST', message: 'Invalid request body' } });
     return;

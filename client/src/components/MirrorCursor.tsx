@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-/** A lime cursor that copies the real one, reflected across the middle of the window. Mouse only. */
 export function MirrorCursor() {
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -9,7 +8,6 @@ export function MirrorCursor() {
     const hide = () => {
       arrow.style.opacity = '0';
     };
-    // Styles are set directly because re-rendering React on every mouse move would lag.
     const move = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return hide();
       arrow.style.opacity = '1';

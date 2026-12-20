@@ -17,7 +17,6 @@ export type User = {
 
 export const ME = ['me'];
 
-/** The logged-in user, or null when nobody is logged in. */
 export const useMe = () =>
   useQuery({
     queryKey: ME,
@@ -44,7 +43,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => api<void>('POST', '/auth/logout'),
     onSuccess: () => {
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME[0] }); // the next user must not see this data
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME[0] });
       queryClient.setQueryData(ME, null);
     },
   });
@@ -52,7 +51,6 @@ export function useLogout() {
 
 const startOf = { PROFILE: '/onboarding/profile', LINK_BANK: '/onboarding/bank', DONE: '/' };
 
-// Who may open each group of pages. Linking a bank stays open later, to add more banks.
 const RULES = {
   guest: (user: User | null) => !user,
   profile: (user: User | null) => !!user && user.onboardingStep !== 'DONE',
@@ -60,7 +58,6 @@ const RULES = {
   app: (user: User | null) => user?.onboardingStep === 'DONE',
 };
 
-/** Shows its pages to the right people and sends everyone else to where they should be. */
 export function Gate({ allow }: { allow: keyof typeof RULES }) {
   const me = useMe();
   if (me.isPending) return <p className="p-10 text-soft" role="status">Loading…</p>;

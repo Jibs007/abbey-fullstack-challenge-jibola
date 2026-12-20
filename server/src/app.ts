@@ -6,6 +6,7 @@ import { requireAuth } from './middleware/requireAuth';
 import { accountRoutes } from './modules/accounts/routes';
 import { authRoutes } from './modules/auth/routes';
 import { meRoutes } from './modules/me/routes';
+import { monoRoutes } from './modules/mono/routes';
 import { partnerRoutes } from './modules/partners/routes';
 import { practiceRoutes } from './modules/practice/routes';
 import { summaryRoutes } from './modules/summary/routes';
@@ -21,13 +22,14 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.get('/api/config', (_req, res) => {
-  res.json({ demoMode: config.demoMode });
+  res.json({ demoMode: config.demoMode, monoPublicKey: config.mono?.publicKey ?? null });
 });
 
 app.use('/api', express.json(), sessionMiddleware);
 app.use('/api/auth', authRoutes);
 app.use('/api/me', requireAuth, meRoutes);
 app.use('/api/accounts', requireAuth, accountRoutes);
+app.use('/api/mono', requireAuth, monoRoutes);
 app.use('/api/transactions', requireAuth, transactionRoutes);
 app.use('/api/summary', requireAuth, summaryRoutes);
 app.use('/api/practice', requireAuth, practiceRoutes);

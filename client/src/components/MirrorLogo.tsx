@@ -3,7 +3,6 @@ type Props = { size?: number; showWordmark?: boolean; variant?: 'onDark' | 'onLi
 const UP = [[9, 17, 14], [21, 9, 22], [33, 20, 11], [45, 13, 18]] as const;
 const DOWN = [[9, 34, 9], [21, 34, 15], [33, 34, 7], [45, 34, 12]] as const;
 
-/** Mirror logo (option A: mirrored bars). Wordmark uses Space Grotesk 600, so load it in index.html. */
 export function MirrorLogo({ size = 32, showWordmark = true, variant = 'onDark', className }: Props) {
   const fill = variant === 'onDark' ? '#B6F23D' : '#0B0D0C';
   const text = variant === 'onDark' ? '#F4F5F2' : '#0B0D0C';

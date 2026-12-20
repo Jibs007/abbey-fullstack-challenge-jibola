@@ -31,13 +31,11 @@ const FROM_MONO: Record<string, Category> = {
   cash_withdrawal: 'cash',
 };
 
-// Whole words only, so "glo" does not match "Glovo". Digits may touch a word ("MTN0803").
 const words = (list: string) => new RegExp(`(?<![a-z])(?:${list})(?![a-z])`, 'i');
 
 const TRANSFERS = words('nip|trf|transfer|gift');
 const SALARY = words('salary|payroll');
 
-// The first match wins, so specific merchants come before generic words like "transfer".
 const KEYWORDS: [Category, RegExp][] = [
   ['fees', words('sms alert|charges?|fee|commission|vat|stamp duty')],
   ['savings', words('piggyvest|cowrywise|risevest|bamboo|loan repay(?:ment)?')],
@@ -61,10 +59,6 @@ export function categorise(narration: string, type: TxType, monoCategory?: strin
   return mapped ?? KEYWORDS.find(([, pattern]) => pattern.test(narration))?.[0] ?? 'other';
 }
 
-/**
- * What "always for this narration" matches on: "POS PURCHASE KFC 0123" becomes "kfc #".
- * Empty when no words are left, because a bare reference number would match unrelated payments.
- */
 export function ruleKey(narration: string): string {
   const key = narration
     .toLowerCase()
@@ -75,7 +69,6 @@ export function ruleKey(narration: string): string {
   return /[a-z]/.test(key) ? key : '';
 }
 
-/** The user's own rules come first, then Mono's category, then keywords. */
 export function classify(
   rules: Map<string, string>,
   narration: string,

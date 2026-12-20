@@ -16,7 +16,7 @@ enum OnboardingStep {
 model User {
   id               String         @id @default(cuid())
   email            String         @unique
-  name             String         @default("") // firstName + lastName, set when the profile is saved
+  name             String         @default("")
   passwordHash     String
   firstName        String?
   lastName         String?
@@ -33,7 +33,6 @@ model User {
   receivedInvites  Partnership[]  @relation("addressee")
 }
 
-// Read and written by connect-pg-simple, so its column names are fixed.
 model Session {
   sid    String   @id @db.VarChar
   sess   Json     @db.Json
@@ -48,7 +47,7 @@ model BankLink {
   userId             String
   user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   source             TxSource      @default(MONO)
-  monoAccountId      String // practice banks use a made-up id
+  monoAccountId      String
   institutionName    String?
   accountName        String?
   accountType        String?
@@ -79,12 +78,11 @@ enum CategorySource {
   USER
 }
 
-// "Always use this category for this narration", one set per user.
 model CategoryRule {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pattern   String // see ruleKey in categorise.ts
+  pattern   String
   category  String
   createdAt DateTime @default(now())
 
@@ -100,7 +98,7 @@ model Transaction {
   source         TxSource
   externalId     String?
   type           TxType
-  amountKobo     BigInt // always positive; BigInt because Int stops at about ₦21 million
+  amountKobo     BigInt
   narration      String
   category       String
   categorySource CategorySource @default(RULES)
@@ -108,7 +106,7 @@ model Transaction {
   date           DateTime
   createdAt      DateTime       @default(now())
 
-  @@unique([bankLinkId, externalId]) // syncing the same account twice adds no duplicates
+  @@unique([bankLinkId, externalId])
   @@index([userId, date])
 }
 
@@ -122,7 +120,6 @@ enum ShareLevel {
   TOTALS
 }
 
-// Declining or removing a partnership deletes the row.
 model Partnership {
   id             String            @id @default(cuid())
   requesterId    String
@@ -130,7 +127,7 @@ model Partnership {
   requester      User              @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
   addressee      User              @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
   status         PartnershipStatus @default(PENDING)
-  requesterShare ShareLevel        @default(PERCENTAGES) // what the requester lets the addressee see
+  requesterShare ShareLevel        @default(PERCENTAGES)
   addresseeShare ShareLevel        @default(PERCENTAGES)
   createdAt      DateTime          @default(now())
   respondedAt    DateTime?

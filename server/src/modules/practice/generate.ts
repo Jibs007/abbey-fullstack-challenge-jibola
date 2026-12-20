@@ -4,7 +4,6 @@ import { categorise } from '../transactions/categorise';
 
 type Spend = { weight: number; min: number; max: number; narrations: string[] };
 
-// Amounts are in naira and lean towards the low end of each range.
 const DAILY: Record<string, Spend> = {
   food: { weight: 36, min: 1500, max: 9000, narrations: ['POS PURCHASE CHICKEN REPUBLIC LEKKI', 'CHOWDECK ORDER LAGOS', 'POS PURCHASE SHOPRITE IKEJA', 'GLOVO LAGOS', 'POS PURCHASE FOODCO YABA'] },
   transport: { weight: 26, min: 800, max: 5000, narrations: ['BOLT RIDE LAGOS', 'UBER TRIP LAGOS', 'INDRIVE LAGOS', 'POS PURCHASE OANDO FUEL'] },
@@ -16,7 +15,6 @@ const DAILY: Record<string, Spend> = {
   health: { weight: 3, min: 2000, max: 12000, narrations: ['HEALTHPLUS PHARMACY'] },
 };
 
-// [day of month, narration, naira]
 const MONTHLY: [number, string, number][] = [
   [2, 'DSTV SUBSCRIPTION', 19000],
   [4, 'SPOTIFY NG', 1300],
@@ -27,7 +25,6 @@ const MONTHLY: [number, string, number][] = [
   [28, 'SMS ALERT CHARGE', 50],
 ];
 
-// Narrations no rule understands, so "Needs your help" has something to show: [days ago, narration, naira]
 const UNSORTED: [number, string, number][] = [
   [0, '0000132312091322 REV', 26.88],
   [1, 'PG00001', 5000],
@@ -35,7 +32,6 @@ const UNSORTED: [number, string, number][] = [
   [6, 'MC LOC 4420 VI LAG', 7723],
 ];
 
-/** Repeatable random numbers (FNV-1a hash into mulberry32): the same seed gives the same data. */
 function seededRandom(seed: string) {
   let state = 2166136261;
   for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
@@ -54,7 +50,6 @@ export function generatePractice(seed: string, months: number, now = new Date())
 
   const salary = 350_000 + Math.floor(random() * 26) * 10_000;
   const budgetScale = salary / 700_000;
-  // Each person leans towards different categories, so comparing partners is interesting.
   const taste = Object.entries(DAILY).map(([name, spend]) => ({
     name,
     ...spend,
@@ -83,7 +78,6 @@ export function generatePractice(seed: string, months: number, now = new Date())
     const december = day.slice(5, 7) === '12';
     const weekend = [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay());
 
-    // December pay usually lands before the holidays.
     if (dayOfMonth === (december ? 18 : 25)) add(day, 'CREDIT', 'SALARY PAYMENT ACME LTD', salary);
     if (random() < 1 / 15) add(day, 'CREDIT', 'NIP TRF FROM FUNKE A.', Math.round(between(5, 50)) * 1000);
     for (const [dueDay, narration, naira] of MONTHLY) {

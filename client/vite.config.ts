@@ -9,7 +9,6 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    // Same address for pages and API, as in production, so the login cookie just works.
     proxy: { '/api': 'http://localhost:4000' },
   },
 });

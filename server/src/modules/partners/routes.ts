@@ -9,7 +9,6 @@ import { summaryFor } from '../summary/service';
 
 const inviteBody = z.object({ email: z.string().trim().toLowerCase().pipe(z.email()) });
 const shareBody = z.object({ share: z.enum(['PERCENTAGES', 'TOTALS']) });
-// Whole months or years only: a single day's total could reveal a single purchase.
 const compareQuery = z.object({
   period: z.enum(['month', 'year']).default('month'),
   date: z.iso.date().default(() => lagosDay(new Date())),
@@ -30,7 +29,6 @@ partnerRoutes.post('/invite', async (req, res) => {
   const { id } = await db.partnership
     .create({ data: { requesterId: me, addresseeId: addressee.id } })
     .catch((err) => {
-      // The database allows one partnership per pair, in either direction.
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         throw new HttpError(409, 'ALREADY_EXISTS', 'You already have an invite or partnership with this person');
       }
@@ -59,7 +57,6 @@ partnerRoutes.get('/', async (req, res) => {
   res.json({
     accepted: rows.filter((row) => row.status === 'ACCEPTED').map(view),
     incoming: pending.filter((row) => row.addresseeId === me).map(view),
-    // No name until they accept, so an invite cannot be used to look people up.
     outgoing: pending
       .filter((row) => row.requesterId === me)
       .map((row) => ({ partnershipId: row.id, user: { email: row.addressee.email } })),
@@ -75,7 +72,6 @@ partnerRoutes.post('/:id/accept', async (req, res) => {
   res.status(204).end();
 });
 
-/** Changes what I show this partner, never what they show me. */
 partnerRoutes.patch('/:id', async (req, res) => {
   const { share } = shareBody.parse(req.body);
   const me = req.session.userId!;
@@ -88,7 +84,6 @@ partnerRoutes.patch('/:id', async (req, res) => {
   res.status(204).end();
 });
 
-/** Declines, cancels or removes, depending on who calls it and when. */
 partnerRoutes.delete('/:id', async (req, res) => {
   const me = req.session.userId!;
   const { count } = await db.partnership.deleteMany({

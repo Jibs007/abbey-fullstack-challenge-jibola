@@ -31,7 +31,7 @@ test('keeps empty days and handles no data', () => {
 });
 
 test('uses the Lagos day, not the UTC day', () => {
-  const lateNight = [tx('DEBIT', 500, 'food', '2026-11-30T23:30:00Z')]; // 00:30 on 1 Dec in Lagos
+  const lateNight = [tx('DEBIT', 500, 'food', '2026-11-30T23:30:00Z')];
   const summary = summarise(lateNight, { from: '2026-11-30', to: '2026-12-01' }, 'day');
   expect(summary.series.map((s) => s.spentKobo)).toEqual([0, 500]);
 });
@@ -40,7 +40,7 @@ test('ISO weeks and month ends', () => {
   expect(bucketOf('2027-01-01', 'week')).toBe('2026-W53');
   expect(bucketOf('2026-12-20', 'week')).toBe('2026-W51');
   expect(bucketOf('2025-12-29', 'week')).toBe('2026-W01');
-  expect(periodContaining('2026-12-20', 'week')).toEqual({ from: '2026-12-14', to: '2026-12-20' }); // a Sunday
+  expect(periodContaining('2026-12-20', 'week')).toEqual({ from: '2026-12-14', to: '2026-12-20' });
   expect(periodContaining('2027-01-01', 'week')).toEqual({ from: '2026-12-28', to: '2027-01-03' });
   expect(periodContaining('2028-02-10', 'month')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
 });

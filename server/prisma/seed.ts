@@ -2,11 +2,10 @@ import bcrypt from 'bcryptjs';
 import { db } from '../src/db';
 import { resetPractice } from '../src/modules/practice/service';
 
-// Demo accounts only. Ada and Tunde are partners, Chioma has invited Ada, and Zainab is nobody's partner, to show the 403.
 const passwordHash = await bcrypt.hash('Password123!', 10);
 
 async function demoUser(firstName: string, lastName: string) {
-  const email = `${firstName.toLowerCase()}@demo.test`;
+  const email = `${firstName.toLowerCase()}@example.com`;
   const details = {
     passwordHash, firstName, lastName,
     name: `${firstName} ${lastName}`,
@@ -46,4 +45,4 @@ await db.partnership.create({
 });
 await db.partnership.create({ data: { requesterId: chioma.id, addresseeId: ada.id } });
 await db.$disconnect();
-console.log('Seeded ada@demo.test, tunde@demo.test, chioma@demo.test and zainab@demo.test (password: Password123!)');
+console.log('Seeded ada@example.com, tunde@example.com, chioma@example.com and zainab@example.com (password: Password123!)');

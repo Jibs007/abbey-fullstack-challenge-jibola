@@ -17,7 +17,6 @@ export async function summaryFor(userId: string, range: DateRange, groupBy: Grou
   return summarise(txs, range, groupBy);
 }
 
-/** Spent and received today, this week, this month and this year. */
 export async function spendCards(userId: string, account: string) {
   const today = lagosDay(new Date());
   const cards = await Promise.all(

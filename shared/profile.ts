@@ -8,13 +8,12 @@ export const STATES = [
 ] as const;
 
 const isAdult = (born: string) => {
-  const today = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10); // Lagos is UTC+1
+  const today = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
   return born <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}`;
 };
 
 const personName = (message: string) => z.string().trim().min(1, message).max(60, 'Use 60 characters or fewer');
 
-// One set of rules for both sides: the form shows the messages and the server enforces them.
 export const profileSchema = z.object({
   firstName: personName('Enter your first name'),
   lastName: personName('Enter your last name'),

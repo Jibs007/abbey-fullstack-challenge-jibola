@@ -37,7 +37,7 @@ transactionRoutes.get('/', async (req, res) => {
       where,
       orderBy: [{ date: 'desc' }, { id: 'desc' }],
       ...(cursor && { cursor: { id: cursor }, skip: 1 }),
-      take: limit + 1, // the extra row only tells us whether there is another page
+      take: limit + 1,
       select: {
         id: true, source: true, type: true, amountKobo: true, narration: true, category: true, date: true,
         bankLink: { select: { id: true, institutionName: true } },
@@ -65,7 +65,6 @@ transactionRoutes.patch('/:id', async (req, res) => {
     res.json({ updated: 1 });
     return;
   }
-  // shortcut: compares every narration in memory, store the key in a column past ~50k rows per user
   const others = await db.transaction.findMany({
     where: { userId, categorySource: { not: 'USER' } },
     select: { id: true, narration: true },
