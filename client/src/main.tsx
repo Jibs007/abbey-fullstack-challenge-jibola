@@ -2,15 +2,18 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { Toaster } from 'sonner';
 import { ApiError } from './api';
 import { Gate, ME } from './auth';
 import { AppLayout } from './components/AppLayout';
 import './index.css';
 import { AuthPage } from './pages/AuthPage';
-import { ComingNextPage } from './pages/ComingNextPage';
-import { LinkBankPage } from './pages/LinkBankPage';
+import { CategoriesPage } from './pages/CategoriesPage';
+import { AddBankPage, OnboardingBankPage } from './pages/LinkBankPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { PartnersPage } from './pages/PartnersPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { TransactionsPage } from './pages/TransactionsPage';
 
 const queryClient: QueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },
@@ -34,19 +37,24 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/onboarding/profile" element={<ProfilePage />} />
           </Route>
           <Route element={<Gate allow="bank" />}>
-            <Route path="/onboarding/bank" element={<LinkBankPage />} />
+            <Route path="/onboarding/bank" element={<OnboardingBankPage />} />
           </Route>
           <Route element={<Gate allow="app" />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<OverviewPage />} />
-              <Route path="/accounts/:id" element={<ComingNextPage title="Transactions" />} />
-              <Route path="/categories" element={<ComingNextPage title="Categories" />} />
-              <Route path="/partners" element={<ComingNextPage title="Money partner" />} />
+              <Route path="/accounts/:id" element={<TransactionsPage />} />
+              <Route path="/link-bank" element={<AddBankPage />} />
+              <Route path="/categories" element={<CategoriesPage />} />
+              <Route path="/partners" element={<PartnersPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      <Toaster
+        position="bottom-right"
+        toastOptions={{ style: { background: 'var(--color-card)', color: 'var(--color-paper)', borderColor: 'var(--color-edge)' } }}
+      />
     </QueryClientProvider>
   </StrictMode>,
 );

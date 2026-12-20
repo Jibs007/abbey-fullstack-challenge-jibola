@@ -24,3 +24,18 @@ export function timeAgo(date: string) {
   const days = Math.floor(minutes / (24 * 60));
   return `${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
+
+export const lagosDay = (date: string) => new Intl.DateTimeFormat('en-CA', { timeZone: LAGOS }).format(new Date(date));
+
+export const lagosTime = (date: string) =>
+  new Date(date).toLocaleTimeString('en-GB', { timeZone: LAGOS, hour: '2-digit', minute: '2-digit' });
+
+export function dayHeading(day: string) {
+  const daysAgo = Math.round((Date.parse(lagosToday()) - Date.parse(day)) / (24 * 60 * 60_000));
+  const sameYear = day.slice(0, 4) === lagosToday().slice(0, 4);
+  const date = asDate(day).toLocaleDateString('en-GB', {
+    weekday: 'short', day: 'numeric', month: 'short', ...(!sameYear && { year: 'numeric' }),
+  });
+  if (daysAgo === 0) return `Today · ${date}`;
+  return daysAgo === 1 ? `Yesterday · ${date}` : date;
+}

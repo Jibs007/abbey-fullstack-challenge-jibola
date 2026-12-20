@@ -17,11 +17,15 @@
   --color-lime: #b6f23d;
   --color-lime-bright: #d4ff7a;
   --color-danger: #ff8f7a;
+  --color-on-lime: #0b0d0c;
+  --color-brand: #b6f23d;
+  --color-brand-bright: #d4ff7a;
+  --color-bar: #b6f23d;
 
   --color-background: var(--color-ink);
   --color-foreground: var(--color-paper);
   --color-primary: var(--color-lime);
-  --color-primary-foreground: var(--color-ink);
+  --color-primary-foreground: var(--color-on-lime);
   --color-popover: var(--color-card);
   --color-popover-foreground: var(--color-paper);
   --color-secondary: var(--color-line);
@@ -32,13 +36,59 @@
   --color-destructive: var(--color-danger);
   --color-border: var(--color-edge);
   --color-input: var(--color-edge);
-  --color-ring: var(--color-lime);
+  --color-ring: var(--color-brand);
+}
+
+html.dark {
+  color-scheme: dark;
+  --logo-mark: #b6f23d;
+  --cat-food: #f2c53d;
+  --cat-transport: #7ca7ff;
+  --cat-bills: #f2994a;
+  --cat-shopping: #f28bc0;
+  --cat-transfers: #6fd6e8;
+  --cat-entertainment: #c9a2ff;
+  --cat-savings: #b6f23d;
+  --cat-health: #ff8f7a;
+  --cat-education: #5fd3a2;
+  --cat-fees: #c2a98b;
+  --cat-cash: #e0e3de;
+  --cat-income: #b6f23d;
+  --cat-other: #9ba19a;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+  --logo-mark: #0b0d0c;
+  --color-ink: #f6f7f4;
+  --color-panel: #eef0ea;
+  --color-card: #ffffff;
+  --color-line: #e1e4dc;
+  --color-edge: #c9cec3;
+  --color-paper: #0f1210;
+  --color-soft: #4a514b;
+  --color-mute: #626961;
+  --color-danger: #b83220;
+  --color-brand: #3f6508;
+  --color-bar: #6ba30c;
+  --color-lime-bright: #a5e02c;
+  --color-brand-bright: #33520a;
+  --cat-food: #8a6100;
+  --cat-transport: #2f5fc4;
+  --cat-bills: #9c4908;
+  --cat-shopping: #b0327a;
+  --cat-transfers: #0b7285;
+  --cat-entertainment: #6d3fc0;
+  --cat-savings: #3f6508;
+  --cat-health: #b83220;
+  --cat-education: #18794e;
+  --cat-fees: #7a5c34;
+  --cat-cash: #5a6158;
+  --cat-income: #3f6508;
+  --cat-other: #535a52;
 }
 
 @layer base {
-  :root {
-    color-scheme: dark;
-  }
   * {
     @apply border-border;
   }
@@ -56,7 +106,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-lime);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
 }

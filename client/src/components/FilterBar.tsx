@@ -27,7 +27,7 @@ function CustomRange({ filters }: { filters: Filters }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" aria-pressed={!!filters.custom} className="h-11 rounded-xl aria-pressed:border-lime aria-pressed:text-lime">
+        <Button variant="outline" aria-pressed={!!filters.custom} className="h-11 rounded-xl aria-pressed:border-brand aria-pressed:text-brand">
           <CalendarRange aria-hidden />{filters.custom ? filters.title : 'Custom range'}
         </Button>
       </PopoverTrigger>
@@ -39,6 +39,27 @@ function CustomRange({ filters }: { filters: Filters }) {
         </form>
       </PopoverContent>
     </Popover>
+  );
+}
+
+export function PeriodFilter({ filters }: { filters: Filters }) {
+  return (
+    <>
+      <div role="group" aria-label="Period" className="flex gap-1 rounded-xl border border-line bg-card p-1">
+        {PERIODS.map(({ id, label }) => (
+          <Button
+            key={id}
+            size="sm"
+            variant={filters.period === id ? 'default' : 'ghost'}
+            aria-pressed={filters.period === id}
+            onClick={() => filters.setPeriod(id)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+      <CustomRange filters={filters} />
+    </>
   );
 }
 
@@ -54,20 +75,7 @@ export function FilterBar({ filters, accounts }: { filters: Filters; accounts: A
           ))}
         </SelectContent>
       </Select>
-      <div role="group" aria-label="Period" className="flex gap-1 rounded-xl border border-line bg-card p-1">
-        {PERIODS.map(({ id, label }) => (
-          <Button
-            key={id}
-            size="sm"
-            variant={filters.period === id ? 'default' : 'ghost'}
-            aria-pressed={filters.period === id}
-            onClick={() => filters.setPeriod(id)}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
-      <CustomRange filters={filters} />
+      <PeriodFilter filters={filters} />
     </div>
   );
 }

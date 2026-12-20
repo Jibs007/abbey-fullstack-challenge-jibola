@@ -54,7 +54,7 @@ const startOf = { PROFILE: '/onboarding/profile', LINK_BANK: '/onboarding/bank',
 const RULES = {
   guest: (user: User | null) => !user,
   profile: (user: User | null) => !!user && user.onboardingStep !== 'DONE',
-  bank: (user: User | null) => !!user && user.onboardingStep !== 'PROFILE',
+  bank: (user: User | null) => user?.onboardingStep === 'LINK_BANK',
   app: (user: User | null) => user?.onboardingStep === 'DONE',
 };
 

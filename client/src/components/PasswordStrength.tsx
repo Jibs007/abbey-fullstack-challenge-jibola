@@ -4,9 +4,9 @@ import { PASSWORD_RULES } from '../../../shared/password';
 const LEVELS = [
   { label: 'Too weak', colour: 'bg-danger' },
   { label: 'Too weak', colour: 'bg-danger' },
-  { label: 'Getting there', colour: 'bg-[#F2C53D]' },
-  { label: 'Almost there', colour: 'bg-[#F2C53D]' },
-  { label: 'Strong password', colour: 'bg-lime' },
+  { label: 'Getting there', colour: 'bg-(--cat-food)' },
+  { label: 'Almost there', colour: 'bg-(--cat-food)' },
+  { label: 'Strong password', colour: 'bg-bar' },
 ];
 
 export function PasswordStrength({ password }: { password: string }) {
@@ -25,7 +25,7 @@ export function PasswordStrength({ password }: { password: string }) {
           const met = rule.test(password);
           const Icon = met ? Check : Circle;
           return (
-            <li key={rule.label} className={`flex items-center gap-2 transition-colors ${met ? 'text-lime' : 'text-mute'}`}>
+            <li key={rule.label} className={`flex items-center gap-2 transition-colors ${met ? 'text-brand' : 'text-mute'}`}>
               <Icon size={14} strokeWidth={met ? 3 : 2} aria-hidden className="shrink-0" />
               {rule.label}
               <span className="sr-only">{met ? '(done)' : '(still needed)'}</span>

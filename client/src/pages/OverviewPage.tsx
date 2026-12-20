@@ -2,6 +2,7 @@ import { ArrowRight, Landmark } from 'lucide-react';
 import { Link } from 'react-router';
 import { useMe } from '../auth';
 import { CATEGORY_STYLE } from '../categories';
+import { BankLogo } from '../components/BankLogo';
 import { ErrorNote } from '../components/ErrorNote';
 import { FilterBar } from '../components/FilterBar';
 import { InOutChart } from '../components/InOutChart';
@@ -20,7 +21,7 @@ const heading = 'font-sans text-[17px] font-semibold tracking-normal';
 function Balances({ accounts, total, selected }: { accounts: Account[]; total: number; selected?: Account }) {
   return (
     <section aria-label="Balances" className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
-      <div className="rounded-2xl bg-lime p-5.5 text-ink">
+      <div className="rounded-2xl bg-lime p-5.5 text-on-lime">
         <p className="text-xs font-semibold tracking-[0.06em] uppercase">{selected ? `${selected.institutionName} balance` : 'Total balance'}</p>
         <p className="mt-2.5 font-display text-4xl font-semibold tracking-[-0.02em]">{naira(selected ? (selected.balanceKobo ?? 0) : total)}</p>
         <p className="mt-1.5 text-[13px]">
@@ -29,8 +30,9 @@ function Balances({ accounts, total, selected }: { accounts: Account[]; total: n
       </div>
       {accounts.map((account) => (
         <Link key={account.id} to={`/accounts/${account.id}`} className={`${card} p-5.5 hover:border-mute`}>
-          <span className="flex items-start justify-between gap-3 text-xs text-mute">
-            <span className="tracking-[0.06em] uppercase">{[account.institutionName, account.type].filter(Boolean).join(' · ')} ••{account.last4}</span>
+          <span className="flex items-center gap-2.5 text-xs text-mute">
+            <BankLogo name={account.institutionName} />
+            <span className="min-w-0 flex-1 truncate tracking-[0.06em] uppercase">{account.institutionName}</span>
             {account.source === 'PRACTICE' ? (
               <Badge variant="outline" className="text-soft">Practice</Badge>
             ) : (
@@ -38,7 +40,10 @@ function Balances({ accounts, total, selected }: { accounts: Account[]; total: n
             )}
           </span>
           <span className="mt-3 block font-display text-3xl font-semibold tracking-[-0.02em]">{account.balanceKobo === null ? '–' : naira(account.balanceKobo)}</span>
-          <span className="mt-1.5 flex items-center gap-1.5 text-[13px] text-soft">View transactions <ArrowRight size={14} aria-hidden /></span>
+          <span className="mt-1.5 flex items-center justify-between gap-3 text-[13px] text-soft">
+            {[account.type, `••${account.last4}`].filter(Boolean).join(' ')}
+            <span className="flex items-center gap-1.5">Transactions <ArrowRight size={14} aria-hidden /></span>
+          </span>
         </Link>
       ))}
     </section>
@@ -52,8 +57,8 @@ function MoneyInOut({ account }: { account: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={heading}>Money in vs out</h2>
         <span className="flex gap-3.5 text-[13px] text-soft">
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-lime" />In</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-lime/35" />Out</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-bar" />In</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-bar/35" />Out</span>
         </span>
       </div>
       {summary.isError ? <ErrorNote error={summary.error} retry={summary.refetch} /> : summary.data ? <InOutChart series={summary.data.series} /> : <Skeleton className="h-[280px]" />}
@@ -69,7 +74,7 @@ function WhereItWent({ filters, account }: { filters: Filters; account: string }
       <section className={`${card} flex flex-col gap-3.5 p-6`}>
         <div className="flex items-center justify-between gap-3">
           <h2 className={heading}>Where it went · {filters.title}</h2>
-          <Link to={`/categories${filters.search}`} className="shrink-0 text-[13px] text-lime hover:text-lime-bright">View all</Link>
+          <Link to={`/categories${filters.search}`} className="shrink-0 text-[13px] text-brand hover:text-brand-bright">View all</Link>
         </div>
         {summary.isError && <ErrorNote error={summary.error} retry={summary.refetch} />}
         {summary.isPending && <Skeleton className="h-[280px]" />}
@@ -91,11 +96,11 @@ function WhereItWent({ filters, account }: { filters: Filters; account: string }
         })}
       </section>
       {unsorted > 0 && (
-        <Link to={`/categories${filters.search}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-lime/25 bg-card px-5.5 py-4.5 hover:border-lime/60 lg:col-span-2">
+        <Link to={`/categories${filters.search}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-brand/25 bg-card px-5.5 py-4.5 hover:border-brand/60 lg:col-span-2">
           <span className="text-[15px]">
-            <strong className="text-lime">{unsorted} {unsorted === 1 ? 'transaction' : 'transactions'}</strong> landed in Other. Help Mirror sort {unsorted === 1 ? 'it' : 'them'}.
+            <strong className="text-brand">{unsorted} {unsorted === 1 ? 'transaction' : 'transactions'}</strong> landed in Other. Help Mirror sort {unsorted === 1 ? 'it' : 'them'}.
           </span>
-          <span className="flex items-center gap-1.5 text-sm font-medium text-lime">Review now <ArrowRight size={15} aria-hidden /></span>
+          <span className="flex items-center gap-1.5 text-sm font-medium text-brand">Review now <ArrowRight size={15} aria-hidden /></span>
         </Link>
       )}
     </>
@@ -124,10 +129,10 @@ export function OverviewPage() {
       {banks.isError && <ErrorNote error={banks.error} retry={banks.refetch} />}
       {banks.data && accounts.length === 0 && (
         <section className={`${card} flex flex-col items-center gap-4 px-6 py-16 text-center`}>
-          <span className="grid size-14 place-items-center rounded-2xl bg-lime/10 text-lime"><Landmark aria-hidden /></span>
+          <span className="grid size-14 place-items-center rounded-2xl bg-lime/10 text-brand"><Landmark aria-hidden /></span>
           <h2 className="text-2xl">Nothing to mirror yet</h2>
           <p className="max-w-sm text-soft">Link a bank or use practice data, and your balances and spending will show up here.</p>
-          <Button asChild size="lg"><Link to="/onboarding/bank">Link a bank<ArrowRight aria-hidden /></Link></Button>
+          <Button asChild size="lg"><Link to="/link-bank">Link a bank<ArrowRight aria-hidden /></Link></Button>
         </section>
       )}
       {banks.data && accounts.length > 0 && (

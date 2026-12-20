@@ -1,15 +1,20 @@
-export const CATEGORY_STYLE: Record<string, { label: string; colour: string }> = {
-  food: { label: 'Food', colour: '#F2C53D' },
-  transport: { label: 'Transport', colour: '#7CA7FF' },
-  bills: { label: 'Bills', colour: '#F2994A' },
-  shopping: { label: 'Shopping', colour: '#F28BC0' },
-  transfers: { label: 'Transfers', colour: '#6FD6E8' },
-  entertainment: { label: 'Entertainment', colour: '#C9A2FF' },
-  savings: { label: 'Savings', colour: '#B6F23D' },
-  health: { label: 'Health', colour: '#FF8F7A' },
-  education: { label: 'Education', colour: '#5FD3A2' },
-  fees: { label: 'Fees', colour: '#C2A98B' },
-  cash: { label: 'Cash', colour: '#E0E3DE' },
-  income: { label: 'Income', colour: '#B6F23D' },
-  other: { label: 'Other', colour: '#9BA19A' },
+const LABELS = {
+  food: 'Food',
+  transport: 'Transport',
+  bills: 'Bills',
+  shopping: 'Shopping',
+  transfers: 'Transfers',
+  entertainment: 'Entertainment',
+  savings: 'Savings',
+  health: 'Health',
+  education: 'Education',
+  fees: 'Fees',
+  cash: 'Cash',
+  income: 'Income',
+  other: 'Other',
 };
+
+export const CATEGORY_STYLE: Record<string, { label: string; colour: string }> = Object.fromEntries(
+  Object.entries(LABELS).map(([id, label]) => [id, { label, colour: `var(--cat-${id})` }]),
+);
+export const CATEGORY_IDS = Object.keys(LABELS);

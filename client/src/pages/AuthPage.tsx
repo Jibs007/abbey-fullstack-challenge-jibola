@@ -10,6 +10,7 @@ import { MirrorCursor } from '../components/MirrorCursor';
 import { MirrorLogo } from '../components/MirrorLogo';
 import { PasswordStrength } from '../components/PasswordStrength';
 import { Showcase } from '../components/Showcase';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Button } from '../components/ui/button';
 
 type Errors = { email?: string; password?: string; confirm?: string };
@@ -66,7 +67,8 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
         </p>
       </section>
 
-      <main className="order-1 flex flex-[1_1_440px] flex-col items-center justify-center gap-10 px-6 py-10 sm:px-16 sm:py-12 lg:order-2">
+      <main className="relative order-1 flex flex-[1_1_440px] flex-col items-center justify-center gap-10 px-6 py-10 sm:px-16 sm:py-12 lg:order-2">
+        <div className="absolute top-6 right-6"><ThemeToggle /></div>
         <MirrorLogo className="self-start lg:!hidden" />
         <form noValidate onSubmit={onSubmit} onChange={(event) => clearError((event.target as Element).getAttribute('name') ?? '')} className="flex w-full max-w-[400px] flex-col gap-5">
           <div>
@@ -110,14 +112,14 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
                   demo.mutate(undefined);
                 }}
               >
-                <Sparkles aria-hidden className="text-lime" />
+                <Sparkles aria-hidden className="text-brand" />
                 {demo.isPending ? 'One moment…' : 'Use demo account'}
               </Button>
             </>
           )}
           <p className="text-center text-sm text-soft">
             {signup ? 'Already have an account? ' : 'New to Mirror? '}
-            <Link to={signup ? '/login' : '/signup'} className="text-lime underline hover:text-lime-bright">
+            <Link to={signup ? '/login' : '/signup'} className="text-brand underline hover:text-brand-bright">
               {signup ? 'Log in' : 'Sign up'}
             </Link>
           </p>

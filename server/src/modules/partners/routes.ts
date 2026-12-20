@@ -51,6 +51,8 @@ partnerRoutes.get('/', async (req, res) => {
       user: sentByMe ? row.addressee : row.requester,
       myShare: sentByMe ? row.requesterShare : row.addresseeShare,
       theirShare: sentByMe ? row.addresseeShare : row.requesterShare,
+      invitedAt: row.createdAt,
+      since: row.respondedAt,
     };
   };
   const pending = rows.filter((row) => row.status === 'PENDING');

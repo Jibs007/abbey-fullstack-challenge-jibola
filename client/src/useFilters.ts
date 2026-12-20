@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
+import { CATEGORY_IDS } from './categories';
 import { lagosToday, monthName, shortDate } from './dates';
 import type { Period } from './data';
 
@@ -11,6 +13,15 @@ export const PERIODS: { id: Period; label: string; title: string }[] = [
 
 const isDay = (value: string | null): value is string => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '');
 
+function change(before: URLSearchParams, changes: Record<string, string | null>) {
+  const next = new URLSearchParams(before);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+  }
+  return next;
+}
+
 export function useFilters() {
   const [params, setParams] = useSearchParams();
   const from = params.get('from');
@@ -19,17 +30,7 @@ export function useFilters() {
   const period = custom ? null : (PERIODS.find((p) => p.id === params.get('period'))?.id ?? 'month');
 
   const set = (changes: Record<string, string | null>) =>
-    setParams(
-      (before) => {
-        const next = new URLSearchParams(before);
-        for (const [key, value] of Object.entries(changes)) {
-          if (value === null) next.delete(key);
-          else next.set(key, value);
-        }
-        return next;
-      },
-      { replace: true },
-    );
+    setParams((before) => change(before, changes), { replace: true });
 
   const title = custom
     ? `${shortDate(custom.from)} – ${shortDate(custom.to)}`
@@ -44,6 +45,13 @@ export function useFilters() {
     title,
     range: (custom ?? { period: period! }) as Record<string, string>,
     search: params.size ? `?${params}` : '',
+    q: params.get('q') ?? '',
+    type: ['CREDIT', 'DEBIT'].find((type) => type === params.get('type')) ?? '',
+    category: CATEGORY_IDS.find((id) => id === params.get('category')) ?? '',
+    setQ: useCallback((q: string) => setParams((before) => change(before, { q: q || null }), { replace: true }), [setParams]),
+    setType: (type: string) => set({ type: type === 'all' ? null : type }),
+    setCategory: (category: string) => set({ category: category === 'all' ? null : category }),
+    clear: () => set({ q: null, type: null, category: null }),
     setAccount: (account: string) => set({ account: account === 'all' ? null : account }),
     setPeriod: (next: Period) => set({ period: next, from: null, to: null }),
     setCustom: (range: { from: string; to: string }) => set({ ...range, period: null }),

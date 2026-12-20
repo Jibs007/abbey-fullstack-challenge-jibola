@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from './api';
 
 export type Account = {
@@ -49,3 +49,57 @@ export function useSummary(params: Record<string, string>) {
     placeholderData: keepPreviousData,
   });
 }
+
+export type Transaction = {
+  id: string;
+  source: 'MONO' | 'PRACTICE';
+  type: 'CREDIT' | 'DEBIT';
+  amountKobo: number;
+  narration: string;
+  category: string;
+  date: string;
+  canApplyToSimilar: boolean;
+  bankLink: { id: string; institutionName: string | null } | null;
+};
+
+type TransactionPage = { items: Transaction[]; total: number; nextCursor: string | null };
+
+export function useTransactions(params: Record<string, string>) {
+  const query = new URLSearchParams(params).toString();
+  return useInfiniteQuery({
+    queryKey: ['transactions', query],
+    queryFn: ({ pageParam }) => api<TransactionPage>('GET', `/transactions?${query}${pageParam && `&cursor=${pageParam}`}`),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.nextCursor,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export type Partner = {
+  partnershipId: string;
+  user: { id: string; name: string | null; email: string };
+  myShare: 'PERCENTAGES' | 'TOTALS';
+  invitedAt: string;
+  since: string | null;
+};
+
+type PartnerView = {
+  savedPercent: number | null;
+  totals: { receivedKobo: number; spentKobo: number; netKobo: number } | null;
+  byCategory: { category: string; percent: number }[];
+};
+export type Comparison = { me: PartnerView; partner: PartnerView };
+
+export const usePartners = () =>
+  useQuery({
+    queryKey: ['partners'],
+    queryFn: () =>
+      api<{ accepted: Partner[]; incoming: Partner[]; outgoing: { partnershipId: string; user: { email: string } }[] }>('GET', '/partners'),
+  });
+
+export const useCompare = (userId: string, period: 'month' | 'year') =>
+  useQuery({
+    queryKey: ['partners', userId, period],
+    queryFn: () => api<Comparison>('GET', `/partners/${userId}/compare?period=${period}`),
+    placeholderData: keepPreviousData,
+  });
