@@ -16,8 +16,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (err instanceof ZodError) {
     const issue = err.issues[0];
-    const message = [issue.path.join('.'), issue.message].filter(Boolean).join(': ');
-    res.status(400).json({ error: { code: 'VALIDATION', message } });
+    const field = issue.path.join('.') || undefined;
+    res.status(400).json({ error: { code: 'VALIDATION', message: issue.message, field } });
     return;
   }
   if (err instanceof HttpError) {

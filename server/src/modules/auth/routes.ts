@@ -4,6 +4,7 @@ import { Router, type Request } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { promisify } from 'node:util';
 import { z } from 'zod';
+import { isStrongPassword } from '../../../../shared/password';
 import { config } from '../../config';
 import { db } from '../../db';
 import { HttpError } from '../../middleware/errors';
@@ -16,7 +17,7 @@ const registerBody = z.object({
   // bcrypt ignores everything after 72 bytes, so longer passwords are refused.
   password: z
     .string()
-    .min(8)
+    .refine(isStrongPassword, 'Use 8+ characters with upper and lower case, a number and a symbol')
     .refine((p) => Buffer.byteLength(p) <= 72, 'Too long'),
 });
 const loginBody = z.object({ email, password: z.string() });

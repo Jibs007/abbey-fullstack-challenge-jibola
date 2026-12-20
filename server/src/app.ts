@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import { config } from './config';
 import { errorHandler, HttpError } from './middleware/errors';
 import { requireAuth } from './middleware/requireAuth';
 import { accountRoutes } from './modules/accounts/routes';
@@ -17,6 +18,10 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
+});
+
+app.get('/api/config', (_req, res) => {
+  res.json({ demoMode: config.demoMode });
 });
 
 app.use('/api', express.json(), sessionMiddleware);

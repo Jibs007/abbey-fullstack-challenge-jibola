@@ -55,6 +55,9 @@ test('register, log out, log in', async () => {
 test('bad input is refused', async () => {
   expect((await post('/register', { email, password })).status).toBe(409);
   expect((await post('/register', { email: 'a@b.co', password: 'short' })).status).toBe(400);
+  for (const weak of ['password123!', 'PASSWORD123!', 'Password!!!!', 'Password1234', 'Pass12!']) {
+    expect((await post('/register', { email: 'weak@example.test', password: weak })).status).toBe(400);
+  }
 
   const wrongPassword = await post('/login', { email, password: 'wrong-password' });
   const wrongEmail = await post('/login', { email: `x${email}`, password });
