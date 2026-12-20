@@ -40,6 +40,8 @@ test('ISO weeks and month ends', () => {
   expect(bucketOf('2027-01-01', 'week')).toBe('2026-W53');
   expect(bucketOf('2026-12-20', 'week')).toBe('2026-W51');
   expect(bucketOf('2025-12-29', 'week')).toBe('2026-W01');
+  expect(periodContaining('2026-12-20', 'week')).toEqual({ from: '2026-12-14', to: '2026-12-20' }); // a Sunday
+  expect(periodContaining('2027-01-01', 'week')).toEqual({ from: '2026-12-28', to: '2027-01-03' });
   expect(periodContaining('2028-02-10', 'month')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
 });
 

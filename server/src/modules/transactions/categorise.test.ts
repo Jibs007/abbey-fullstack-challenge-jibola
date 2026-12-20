@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { categorise } from './categorise';
+import { categorise, classify, ruleKey } from './categorise';
 
 test.each([
   ['GLOVO LAGOS', 'food'], // contains "glo"
@@ -25,4 +25,19 @@ test('credits are income unless they are transfers', () => {
   expect(categorise('NIP TRF SALARY DEC', 'CREDIT')).toBe('income');
   expect(categorise('NIP TRF FROM FUNKE', 'CREDIT')).toBe('transfers');
   expect(categorise('JUMIA REFUND', 'CREDIT', 'online_payments')).toBe('income');
+});
+
+test.each([
+  ['POS PURCHASE CHICKEN REPUBLIC LEKKI', 'chicken republic lekki'],
+  ['PG00001', 'pg#'],
+  ['WEB PMT REF 77812009', ''], // only a number is left, so there is nothing safe to match on
+])('rule key of %s is "%s"', (narration, key) => {
+  expect(ruleKey(narration)).toBe(key);
+});
+
+test('own rule, then Mono, then keywords', () => {
+  const rules = new Map([['uber trip', 'bills']]);
+  expect(classify(rules, 'UBER TRIP', 'DEBIT', 'groceries')).toEqual({ category: 'bills', categorySource: 'USER' });
+  expect(classify(new Map(), 'UBER TRIP', 'DEBIT', 'groceries')).toEqual({ category: 'food', categorySource: 'MONO' });
+  expect(classify(new Map(), 'UBER TRIP', 'DEBIT')).toEqual({ category: 'transport', categorySource: 'RULES' });
 });

@@ -7,16 +7,30 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum OnboardingStep {
+  PROFILE
+  LINK_BANK
+  DONE
+}
+
 model User {
-  id              String        @id @default(cuid())
-  email           String        @unique
-  name            String
-  passwordHash    String
-  createdAt       DateTime      @default(now())
-  bankLinks       BankLink[]
-  transactions    Transaction[]
-  sentInvites     Partnership[] @relation("requester")
-  receivedInvites Partnership[] @relation("addressee")
+  id               String         @id @default(cuid())
+  email            String         @unique
+  name             String         @default("") // firstName + lastName, set when the profile is saved
+  passwordHash     String
+  firstName        String?
+  lastName         String?
+  phone            String?
+  dateOfBirth      DateTime?      @db.Date
+  stateOfResidence String?
+  consentAt        DateTime?
+  onboardingStep   OnboardingStep @default(PROFILE)
+  createdAt        DateTime       @default(now())
+  categoryRules    CategoryRule[]
+  bankLinks        BankLink[]
+  transactions     Transaction[]
+  sentInvites      Partnership[]  @relation("requester")
+  receivedInvites  Partnership[]  @relation("addressee")
 }
 
 // Read and written by connect-pg-simple, so its column names are fixed.
@@ -33,9 +47,11 @@ model BankLink {
   id                 String        @id @default(cuid())
   userId             String
   user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  monoAccountId      String
+  source             TxSource      @default(MONO)
+  monoAccountId      String // practice banks use a made-up id
   institutionName    String?
   accountName        String?
+  accountType        String?
   accountNumberLast4 String?
   balanceKobo        BigInt?
   currency           String        @default("NGN")
@@ -57,21 +73,40 @@ enum TxSource {
   PRACTICE
 }
 
+enum CategorySource {
+  MONO
+  RULES
+  USER
+}
+
+// "Always use this category for this narration", one set per user.
+model CategoryRule {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pattern   String // see ruleKey in categorise.ts
+  category  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, pattern])
+}
+
 model Transaction {
-  id          String    @id @default(cuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bankLinkId  String?
-  bankLink    BankLink? @relation(fields: [bankLinkId], references: [id], onDelete: Cascade)
-  source      TxSource
-  externalId  String?
-  type        TxType
-  amountKobo  BigInt // always positive; BigInt because Int stops at about ₦21 million
-  narration   String
-  category    String
-  rawCategory String?
-  date        DateTime
-  createdAt   DateTime  @default(now())
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankLinkId     String?
+  bankLink       BankLink?      @relation(fields: [bankLinkId], references: [id], onDelete: Cascade)
+  source         TxSource
+  externalId     String?
+  type           TxType
+  amountKobo     BigInt // always positive; BigInt because Int stops at about ₦21 million
+  narration      String
+  category       String
+  categorySource CategorySource @default(RULES)
+  rawCategory    String?
+  date           DateTime
+  createdAt      DateTime       @default(now())
 
   @@unique([bankLinkId, externalId]) // syncing the same account twice adds no duplicates
   @@index([userId, date])

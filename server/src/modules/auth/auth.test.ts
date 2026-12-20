@@ -13,7 +13,7 @@ let base: string;
 beforeAll(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/auth`;
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
 });
 
 afterAll(async () => {
@@ -24,7 +24,7 @@ afterAll(async () => {
 });
 
 const post = (path: string, body?: unknown, cookie = '') =>
-  fetch(base + path, {
+  fetch(`${base}/auth${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', cookie },
     body: JSON.stringify(body ?? {}),
@@ -35,7 +35,7 @@ const cookieOf = (res: Response) => res.headers.get('set-cookie')!.split(';')[0]
 test('register, log out, log in', async () => {
   expect((await me()).status).toBe(401);
 
-  const registered = await post('/register', { name: 'Test', email, password });
+  const registered = await post('/register', { email, password });
   expect(registered.status).toBe(201);
   expect(JSON.stringify(await registered.json())).not.toContain('passwordHash');
   const first = cookieOf(registered);
@@ -53,8 +53,8 @@ test('register, log out, log in', async () => {
 });
 
 test('bad input is refused', async () => {
-  expect((await post('/register', { name: 'Test', email, password })).status).toBe(409);
-  expect((await post('/register', { name: 'A', email: 'a@b.co', password: 'short' })).status).toBe(400);
+  expect((await post('/register', { email, password })).status).toBe(409);
+  expect((await post('/register', { email: 'a@b.co', password: 'short' })).status).toBe(400);
 
   const wrongPassword = await post('/login', { email, password: 'wrong-password' });
   const wrongEmail = await post('/login', { email: `x${email}`, password });

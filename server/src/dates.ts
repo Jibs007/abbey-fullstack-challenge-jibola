@@ -39,16 +39,39 @@ export function bucketsIn({ from, to }: DateRange, groupBy: GroupBy): string[] {
   return [...buckets];
 }
 
-/** The whole calendar month or year that contains the day. */
-export function periodContaining(day: string, period: 'month' | 'year'): DateRange {
-  const year = Number(day.slice(0, 4));
-  if (period === 'year') return { from: `${day.slice(0, 4)}-01-01`, to: `${day.slice(0, 4)}-12-31` };
-  const lastDay = new Date(Date.UTC(year, Number(day.slice(5, 7)), 0)).getUTCDate();
+export const PERIODS = ['today', 'week', 'month', 'year'] as const;
+export type Period = (typeof PERIODS)[number];
+
+/** The whole day, Monday-to-Sunday week, calendar month or year that contains the day. */
+export function periodContaining(day: string, period: Period): DateRange {
+  const year = day.slice(0, 4);
+  if (period === 'today') return { from: day, to: day };
+  if (period === 'year') return { from: `${year}-01-01`, to: `${year}-12-31` };
+  if (period === 'week') {
+    const start = new Date(`${day}T00:00:00Z`);
+    const monday = start.getTime() - ((start.getUTCDay() + 6) % 7) * DAY_MS;
+    const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+    return { from: iso(monday), to: iso(monday + 6 * DAY_MS) };
+  }
+  const lastDay = new Date(Date.UTC(Number(year), Number(day.slice(5, 7)), 0)).getUTCDate();
   return { from: `${day.slice(0, 7)}-01`, to: `${day.slice(0, 7)}-${lastDay}` };
 }
 
 const MAX_RANGE_DAYS = 3660;
+/** Accepts either period=month or from=…&to=…, and always gives back { from, to }. */
 export const rangeQuery = z
-  .object({ from: z.iso.date(), to: z.iso.date() })
-  .refine((r) => r.from <= r.to, 'from must not be after to')
-  .refine((r) => Date.parse(r.to) - Date.parse(r.from) <= MAX_RANGE_DAYS * DAY_MS, 'Range is too long');
+  .object({ period: z.enum(PERIODS).optional(), from: z.iso.date().optional(), to: z.iso.date().optional() })
+  .transform(({ period, from, to }, ctx): DateRange => {
+    if (period) return periodContaining(lagosDay(new Date()), period);
+    const fail = (message: string) => {
+      ctx.addIssue({ code: 'custom', message });
+      return z.NEVER;
+    };
+    if (!from || !to) return fail('Send either period, or both from and to');
+    if (from > to) return fail('from must not be after to');
+    if (Date.parse(to) - Date.parse(from) > MAX_RANGE_DAYS * DAY_MS) return fail('Range is too long');
+    return { from, to };
+  });
+
+/** One bank link id, or "all". */
+export const accountQuery = z.object({ account: z.string().min(1).default('all') });

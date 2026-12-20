@@ -27,6 +27,14 @@ const MONTHLY: [number, string, number][] = [
   [28, 'SMS ALERT CHARGE', 50],
 ];
 
+// Narrations no rule understands, so "Needs your help" has something to show: [days ago, narration, naira]
+const UNSORTED: [number, string, number][] = [
+  [0, '0000132312091322 REV', 26.88],
+  [1, 'PG00001', 5000],
+  [4, 'WEB PMT REF 77812009', 9500],
+  [6, 'MC LOC 4420 VI LAG', 7723],
+];
+
 /** Repeatable random numbers (FNV-1a hash into mulberry32): the same seed gives the same data. */
 function seededRandom(seed: string) {
   let state = 2166136261;
@@ -58,12 +66,13 @@ export function generatePractice(seed: string, months: number, now = new Date())
     return taste.find((t) => (left -= t.weight) < 0) ?? taste[0];
   };
 
-  const txs: { type: TxType; amountKobo: bigint; narration: string; category: string; date: Date }[] = [];
+  const txs: { type: TxType; amountKobo: bigint; narration: string; category: string; date: Date; bank: number }[] = [];
   const add = (day: string, type: TxType, narration: string, naira: number) => {
     const date = new Date(startOfLagosDay(day).getTime() + between(7, 22) * 60 * 60 * 1000);
+    const bank = type === 'CREDIT' || random() < 0.65 ? 0 : 1;
     if (date > now) return;
     const amountKobo = BigInt(Math.round(naira * 100));
-    txs.push({ type, amountKobo, narration, category: categorise(narration, type), date });
+    txs.push({ type, amountKobo, narration, category: categorise(narration, type), date, bank });
   };
 
   const first = new Date(now);
@@ -90,5 +99,15 @@ export function generatePractice(seed: string, months: number, now = new Date())
       if (spend.name === 'transfers') add(day, 'DEBIT', 'NIP TRANSFER CHARGE', 26.88);
     }
   }
-  return txs;
+  for (const [daysAgo, narration, naira] of UNSORTED) {
+    const date = new Date(now.getTime() - daysAgo * DAY_MS - 60_000);
+    txs.push({ type: 'DEBIT', amountKobo: BigInt(Math.round(naira * 100)), narration, category: 'other', date, bank: daysAgo < 3 ? 0 : 1 });
+  }
+
+  const balance = (min: number, max: number) => BigInt(Math.round(between(min, max) * 100));
+  const banks = [
+    { institutionName: 'GTBank', accountType: 'Savings', accountNumberLast4: '4821', balanceKobo: balance(150_000, 450_000) },
+    { institutionName: 'Access Bank', accountType: 'Current', accountNumberLast4: '0937', balanceKobo: balance(40_000, 180_000) },
+  ];
+  return { banks, txs };
 }

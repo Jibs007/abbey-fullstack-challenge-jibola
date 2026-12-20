@@ -1,4 +1,4 @@
-import type { TxType } from '@prisma/client';
+import type { CategorySource, TxType } from '@prisma/client';
 
 export const CATEGORIES = [
   'food', 'transport', 'bills', 'entertainment', 'shopping', 'health', 'education',
@@ -59,4 +59,32 @@ export function categorise(narration: string, type: TxType, monoCategory?: strin
     return mapped === 'transfers' || TRANSFERS.test(narration) ? 'transfers' : 'income';
   }
   return mapped ?? KEYWORDS.find(([, pattern]) => pattern.test(narration))?.[0] ?? 'other';
+}
+
+/**
+ * What "always for this narration" matches on: "POS PURCHASE KFC 0123" becomes "kfc #".
+ * Empty when no words are left, because a bare reference number would match unrelated payments.
+ */
+export function ruleKey(narration: string): string {
+  const key = narration
+    .toLowerCase()
+    .replace(/\d+/g, '#')
+    .replace(/(?<![a-z])(?:pos purchase|web pmt|nip trf|trf|ref)(?![a-z])/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return /[a-z]/.test(key) ? key : '';
+}
+
+/** The user's own rules come first, then Mono's category, then keywords. */
+export function classify(
+  rules: Map<string, string>,
+  narration: string,
+  type: TxType,
+  monoCategory?: string | null,
+): { category: string; categorySource: CategorySource } {
+  const own = rules.get(ruleKey(narration));
+  if (own) return { category: own, categorySource: 'USER' };
+  const category = categorise(narration, type, monoCategory);
+  const fromMono = category === FROM_MONO[monoCategory?.toLowerCase() ?? ''];
+  return { category, categorySource: fromMono ? 'MONO' : 'RULES' };
 }

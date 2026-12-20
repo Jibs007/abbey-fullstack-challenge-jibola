@@ -4,14 +4,14 @@ import { Router, type Request } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { promisify } from 'node:util';
 import { z } from 'zod';
+import { config } from '../../config';
 import { db } from '../../db';
 import { HttpError } from '../../middleware/errors';
-import { requireAuth } from '../../middleware/requireAuth';
 import { SESSION_COOKIE } from '../../session';
+import { toPublicUser } from '../me/routes';
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
 const registerBody = z.object({
-  name: z.string().trim().min(1).max(80),
   email,
   // bcrypt ignores everything after 72 bytes, so longer passwords are refused.
   password: z
@@ -20,8 +20,6 @@ const registerBody = z.object({
     .refine((p) => Buffer.byteLength(p) <= 72, 'Too long'),
 });
 const loginBody = z.object({ email, password: z.string() });
-
-const publicUser = { id: true, name: true, email: true } as const;
 
 // Compared against when the email is unknown, so both failures take equally long.
 const dummyHash = bcrypt.hashSync('no-such-user', 10);
@@ -44,10 +42,10 @@ async function startSession(req: Request, userId: string) {
 export const authRoutes = Router();
 
 authRoutes.post('/register', limiter, async (req, res) => {
-  const { name, email, password } = registerBody.parse(req.body);
+  const { email, password } = registerBody.parse(req.body);
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await db.user
-    .create({ data: { name, email, passwordHash }, select: publicUser })
+    .create({ data: { email, passwordHash } })
     .catch((err) => {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         throw new HttpError(409, 'EMAIL_TAKEN', 'An account with that email already exists');
@@ -55,7 +53,7 @@ authRoutes.post('/register', limiter, async (req, res) => {
       throw err;
     });
   await startSession(req, user.id);
-  res.status(201).json({ user });
+  res.status(201).json({ user: toPublicUser(user) });
 });
 
 authRoutes.post('/login', limiter, async (req, res) => {
@@ -66,7 +64,7 @@ authRoutes.post('/login', limiter, async (req, res) => {
     throw new HttpError(401, 'BAD_CREDENTIALS', 'Wrong email or password');
   }
   await startSession(req, found.id);
-  res.json({ user: { id: found.id, name: found.name, email: found.email } });
+  res.json({ user: toPublicUser(found) });
 });
 
 authRoutes.post('/logout', async (req, res) => {
@@ -75,8 +73,10 @@ authRoutes.post('/logout', async (req, res) => {
   res.status(204).end();
 });
 
-authRoutes.get('/me', requireAuth, async (req, res) => {
-  const user = await db.user.findUnique({ where: { id: req.session.userId }, select: publicUser });
-  if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Please log in');
-  res.json({ user });
+authRoutes.post('/demo', limiter, async (req, res) => {
+  if (!config.demoMode) throw new HttpError(404, 'NOT_FOUND', 'No such endpoint');
+  const user = await db.user.findUnique({ where: { email: 'ada@demo.test' } });
+  if (!user) throw new HttpError(503, 'DEMO_NOT_READY', 'Demo data is missing, run npm run db:seed');
+  await startSession(req, user.id);
+  res.json({ user: toPublicUser(user) });
 });

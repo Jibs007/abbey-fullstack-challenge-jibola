@@ -22,7 +22,7 @@ async function signUp(name: string) {
     const text = await res.text();
     return { status: res.status, body: text ? JSON.parse(text) : null };
   };
-  const { body } = await call('POST', '/auth/register', { name, email, password: 'Password123!' });
+  const { body } = await call('POST', '/auth/register', { email, password: 'Password123!' });
   return { id: body.user.id as string, email, call };
 }
 
@@ -85,4 +85,70 @@ test('people only see their own transactions', async () => {
   expect((await owner.call('GET', list)).body.total).toBe(created);
   await owner.call('POST', '/practice/generate', { months: 1 });
   expect((await owner.call('GET', list)).body.total).toBe(created); // replaced, not doubled
+});
+
+test('onboarding: profile first, then banks', async () => {
+  const user = await signUp('new');
+  const profile = {
+    firstName: 'Ada', lastName: 'Obi', phone: '0803 123 4567', dateOfBirth: '1998-04-12',
+    stateOfResidence: 'Lagos', consent: true,
+  };
+  expect((await user.call('POST', '/me/onboarding/complete')).status).toBe(409);
+  for (const bad of [{ phone: '12345' }, { dateOfBirth: '2015-01-01' }, { stateOfResidence: 'Texas' }, { consent: false }]) {
+    expect((await user.call('PATCH', '/me/profile', { ...profile, ...bad })).status).toBe(400);
+  }
+  const saved = (await user.call('PATCH', '/me/profile', profile)).body.user;
+  expect(saved).toMatchObject({ name: 'Ada Obi', phone: '+2348031234567', dateOfBirth: '1998-04-12', onboardingStep: 'LINK_BANK' });
+  await user.call('POST', '/practice/generate', {});
+  expect((await user.call('GET', '/me')).body.user.onboardingStep).toBe('DONE');
+});
+
+test('accounts, filters, paging and category corrections', async () => {
+  const [owner, other] = await Promise.all([signUp('banks'), signUp('stranger')]);
+  await owner.call('POST', '/practice/generate', { months: 2 });
+  await other.call('POST', '/practice/generate', { months: 2 });
+  const range = 'from=2020-01-01&to=2029-12-31';
+  const list = async (query: string) => (await owner.call('GET', `/transactions?${range}&${query}`)).body;
+
+  const { accounts, totalBalanceKobo } = (await owner.call('GET', '/accounts')).body;
+  expect(accounts).toHaveLength(2);
+  expect(totalBalanceKobo).toBe(accounts[0].balanceKobo + accounts[1].balanceKobo);
+
+  // Each bank's figures add up to the whole, and a stranger's bank shows nothing.
+  const all = await list('limit=100');
+  const [one, two] = [await list(`account=${accounts[0].id}`), await list(`account=${accounts[1].id}`)];
+  expect(one.total + two.total).toBe(all.total);
+  const card = async (account: string) => (await owner.call('GET', `/summary/cards?account=${account}`)).body.month;
+  const [whole, a, b] = [await card('all'), await card(accounts[0].id), await card(accounts[1].id)];
+  expect(a.spentKobo + b.spentKobo).toBe(whole.spentKobo);
+  const month = (await owner.call('GET', '/summary?period=month')).body.totals;
+  expect(whole).toEqual({ spentKobo: month.spentKobo, receivedKobo: month.receivedKobo, txCount: month.txCount });
+  const strangers = (await other.call('GET', '/accounts')).body.accounts[0].id;
+  expect((await list(`account=${strangers}`)).total).toBe(0);
+
+  const seen = new Set<string>();
+  for (let cursor = ''; ; ) {
+    const page = await list(`limit=37${cursor && `&cursor=${cursor}`}`);
+    for (const item of page.items) seen.add(item.id);
+    if (!page.nextCursor) break;
+    cursor = page.nextCursor;
+  }
+  expect(seen.size).toBe(all.total);
+
+  const unsorted = await list('category=other');
+  expect(unsorted.total).toBe(4);
+  const pg = (await list('q=pg0')).items[0];
+  expect((await other.call('PATCH', `/transactions/${pg.id}`, { category: 'food' })).status).toBe(404);
+  expect((await owner.call('PATCH', `/transactions/${pg.id}`, { category: 'nonsense' })).status).toBe(400);
+  expect((await owner.call('PATCH', `/transactions/${pg.id}`, { category: 'bills', applyToSimilar: true })).body.updated).toBe(1);
+
+  // "Always" moves every similar one, and is remembered for new transactions, for this user only.
+  const bolt = await list('q=bolt%20ride');
+  const moved = await owner.call('PATCH', `/transactions/${bolt.items[0].id}`, { category: 'savings', applyToSimilar: true });
+  expect(moved.body.updated).toBe(bolt.total);
+  await owner.call('POST', '/practice/generate', { months: 2 });
+  expect((await list('category=other')).total).toBe(3);
+  expect((await list('q=bolt%20ride')).items.every((t: { category: string }) => t.category === 'savings')).toBe(true);
+  const theirs = (await other.call('GET', `/transactions?${range}&q=bolt%20ride`)).body.items;
+  expect(theirs.every((t: { category: string }) => t.category === 'transport')).toBe(true);
 });
