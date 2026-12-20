@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  name            String
+  passwordHash    String
+  createdAt       DateTime      @default(now())
+  bankLinks       BankLink[]
+  transactions    Transaction[]
+  sentInvites     Partnership[] @relation("requester")
+  receivedInvites Partnership[] @relation("addressee")
+}
+
+// Read and written by connect-pg-simple, so its column names are fixed.
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire])
+  @@map("session")
+}
+
+model BankLink {
+  id                 String        @id @default(cuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monoAccountId      String
+  institutionName    String?
+  accountName        String?
+  accountNumberLast4 String?
+  balanceKobo        BigInt?
+  currency           String        @default("NGN")
+  dataStatus         String?
+  lastSyncedAt       DateTime?
+  createdAt          DateTime      @default(now())
+  transactions       Transaction[]
+
+  @@unique([userId, monoAccountId])
+}
+
+enum TxType {
+  CREDIT
+  DEBIT
+}
+
+enum TxSource {
+  MONO
+  PRACTICE
+}
+
+model Transaction {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankLinkId  String?
+  bankLink    BankLink? @relation(fields: [bankLinkId], references: [id], onDelete: Cascade)
+  source      TxSource
+  externalId  String?
+  type        TxType
+  amountKobo  BigInt // always positive; BigInt because Int stops at about ₦21 million
+  narration   String
+  category    String
+  rawCategory String?
+  date        DateTime
+  createdAt   DateTime  @default(now())
+
+  @@unique([bankLinkId, externalId]) // syncing the same account twice adds no duplicates
+  @@index([userId, date])
+}
+
+enum PartnershipStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum ShareLevel {
+  PERCENTAGES
+  TOTALS
+}
+
+// Declining or removing a partnership deletes the row.
+model Partnership {
+  id             String            @id @default(cuid())
+  requesterId    String
+  addresseeId    String
+  requester      User              @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee      User              @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status         PartnershipStatus @default(PENDING)
+  requesterShare ShareLevel        @default(PERCENTAGES) // what the requester lets the addressee see
+  addresseeShare ShareLevel        @default(PERCENTAGES)
+  createdAt      DateTime          @default(now())
+  respondedAt    DateTime?
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId])
+}
