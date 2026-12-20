@@ -47,22 +47,26 @@ export function CategoryPicker({ tx }: { tx: Transaction }) {
         {label}
         {tx.category === 'other' ? <span className="text-brand underline">Fix</span> : <ChevronDown size={12} aria-hidden />}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 rounded-xl p-3">
+      <PopoverContent align="start" collisionPadding={12} className="w-84 rounded-xl p-3">
         <p className="px-1 pb-2 text-xs text-mute">Move to</p>
         <div className="grid grid-cols-2 gap-1">
-          {choicesFor(tx.type).map((category) => (
-            <Button
-              key={category}
-              variant="ghost"
-              size="sm"
-              disabled={correction.isPending}
-              className="justify-start px-2"
-              onClick={() => correction.mutate({ id: tx.id, category, applyToSimilar: always }, { onSuccess: () => setOpen(false) })}
-            >
-              {category === tx.category ? <Check aria-label="Current" /> : <span className="mx-1 size-2 shrink-0 rounded-full" style={{ background: CATEGORY_STYLE[category].colour }} />}
-              {CATEGORY_STYLE[category].label}
-            </Button>
-          ))}
+          {choicesFor(tx.type).map((category) => {
+            const { label, icon: Icon, colour } = CATEGORY_STYLE[category];
+            return (
+              <Button
+                key={category}
+                variant="ghost"
+                size="sm"
+                disabled={correction.isPending}
+                className="justify-start gap-2 px-2"
+                onClick={() => correction.mutate({ id: tx.id, category, applyToSimilar: always }, { onSuccess: () => setOpen(false) })}
+              >
+                <Icon className="size-4" style={{ color: colour }} aria-hidden />
+                {label}
+                {category === tx.category && <Check className="ml-auto" aria-label="Current" />}
+              </Button>
+            );
+          })}
         </div>
         {tx.canApplyToSimilar && (
           <div className="mt-2 flex items-center gap-2 border-t border-line px-1 pt-3 text-[13px] text-soft">
