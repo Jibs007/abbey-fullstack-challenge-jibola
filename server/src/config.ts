@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
 const env = z
@@ -9,7 +10,11 @@ const env = z
     MONO_BASE_URL: z.url().default('https://api.withmono.com'),
     MONO_PUBLIC_KEY: z.string().trim().default(''),
     MONO_SECRET_KEY: z.string().trim().default(''),
-    SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    SESSION_SECRET: z
+      .string()
+      .default('')
+      .transform((secret) => secret || randomBytes(32).toString('hex'))
+      .pipe(z.string().min(32, 'must be at least 32 characters')),
   })
   .parse(process.env);
 

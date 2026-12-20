@@ -22,7 +22,7 @@ export const sessionMiddleware = session({
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProduction,
+    secure: 'auto',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   },
 });

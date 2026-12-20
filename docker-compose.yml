@@ -1,4 +1,22 @@
 services:
+  app:
+    build: .
+    init: true
+    command: sh -c "npm run db:migrate && npm run db:seed && npm start"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mirror:mirror@db:5432/mirror
+      PORT: ${APP_PORT:-8080}
+      DEMO_MODE: "true"
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      MONO_BASE_URL: ${MONO_BASE_URL:-https://api.withmono.com}
+      MONO_PUBLIC_KEY: ${MONO_PUBLIC_KEY:-}
+      MONO_SECRET_KEY: ${MONO_SECRET_KEY:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:${APP_PORT:-8080}"
+
   db:
     image: postgres:17-alpine
     environment:
@@ -6,7 +24,7 @@ services:
       POSTGRES_PASSWORD: mirror
       POSTGRES_DB: mirror
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:

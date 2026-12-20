@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "prisma": {
     "schema": "server/prisma/schema.prisma"
@@ -12,6 +12,8 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "npm run db:up && npm run db:migrate && concurrently -k -n api,web \"npm:dev:server\" \"npm:dev:client\"",
+    "build": "vite build client",
+    "start": "prisma migrate deploy && tsx server/src/index.ts",
     "dev:server": "tsx watch --env-file-if-exists=.env server/src/index.ts",
     "dev:client": "vite client",
     "db:up": "docker compose up -d --wait db",

@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import { fileURLToPath } from 'node:url';
 import { config } from './config';
 import { errorHandler, HttpError } from './middleware/errors';
 import { requireAuth } from './middleware/requireAuth';
@@ -13,10 +14,18 @@ import { summaryRoutes } from './modules/summary/routes';
 import { transactionRoutes } from './modules/transactions/routes';
 import { sessionMiddleware } from './session';
 
+const clientFiles = fileURLToPath(new URL('../../client/dist', import.meta.url));
+
 export const app = express();
 
 app.set('trust proxy', 1);
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: { frameSrc: ['https://connect.mono.co'], upgradeInsecureRequests: null },
+    },
+  }),
+);
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
@@ -37,5 +46,10 @@ app.use('/api/partners', requireAuth, partnerRoutes);
 app.use('/api', () => {
   throw new HttpError(404, 'NOT_FOUND', 'No such endpoint');
 });
+
+if (config.isProduction) {
+  app.use(express.static(clientFiles));
+  app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: clientFiles }));
+}
 
 app.use(errorHandler);
