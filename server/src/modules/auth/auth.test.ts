@@ -64,3 +64,22 @@ test('bad input is refused', async () => {
   expect(wrongPassword.status).toBe(401);
   expect(await wrongPassword.json()).toEqual(await wrongEmail.json());
 });
+
+test('change password', async () => {
+  const cookie = cookieOf(await post('/login', { email, password }));
+  const other = cookieOf(await post('/login', { email, password }));
+  const change = (body: unknown, as = cookie) => post('/password', body, as);
+
+  expect((await post('/password', { currentPassword: password, newPassword: 'Another123!' })).status).toBe(401);
+  const wrong = await change({ currentPassword: 'Nope123!', newPassword: 'Another123!' });
+  expect(wrong.status).toBe(400);
+  expect((await wrong.json()).error.field).toBe('currentPassword');
+  expect((await change({ currentPassword: password, newPassword: 'weak' })).status).toBe(400);
+  expect((await change({ currentPassword: password, newPassword: password })).status).toBe(400);
+
+  expect((await change({ currentPassword: password, newPassword: 'Another123!' })).status).toBe(204);
+  expect((await me(cookie)).status).toBe(200);
+  expect((await me(other)).status).toBe(401);
+  expect((await post('/login', { email, password })).status).toBe(401);
+  expect((await post('/login', { email, password: 'Another123!' })).status).toBe(200);
+});

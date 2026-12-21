@@ -10,7 +10,7 @@ import { BankLogo } from '../components/BankLogo';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { ErrorNote } from '../components/ErrorNote';
 import { NoBanks } from '../components/NoBanks';
-import { PeriodFilter } from '../components/FilterBar';
+import { CustomRange } from '../components/FilterBar';
 import { SpendCards } from '../components/SpendCards';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -204,7 +204,7 @@ export function TransactionsPage() {
         <NoBanks>Link a bank to see your transactions.</NoBanks>
       ) : (
         <>
-          <SpendCards account={id} selected={filters.period} />
+          <SpendCards account={id} selected={filters.period} onSelect={filters.setPeriod} />
           <div role="search" className="flex flex-wrap items-center gap-2.5">
             <SearchBox key={id} filters={filters} />
             <Select value={filters.type || 'all'} onValueChange={filters.setType}>
@@ -222,7 +222,7 @@ export function TransactionsPage() {
                 {CATEGORY_IDS.map((category) => <SelectItem key={category} value={category}>{CATEGORY_STYLE[category].label}</SelectItem>)}
               </SelectContent>
             </Select>
-            <PeriodFilter filters={filters} />
+            <CustomRange filters={filters} />
           </div>
           <TransactionList account={id} filters={filters} />
         </>

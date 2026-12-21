@@ -16,7 +16,7 @@ cd abbey-fullstack-challenge
 docker compose up
 ```
 
-The first start takes a few minutes. When you see `Mirror on http://localhost:8080`, open <http://localhost:8080> and click **Use demo account**.
+Mirror runs on your own computer; there is no hosted copy. The first start takes a few minutes. When you see `Mirror on http://localhost:8080`, open <http://localhost:8080> and click **Use demo account**.
 
 | Demo login | Why it is useful |
 |---|---|
@@ -25,7 +25,7 @@ The first start takes a few minutes. When you see `Mirror on http://localhost:80
 | `chioma@example.com` | Has invited Ada and is waiting for an answer. |
 | `zainab@example.com` | Nobody's partner. Ada is refused if she asks for Zainab's numbers. |
 
-The password for all four is `Password123!`. Their data is reset each time the app container starts.
+The password for all four is `Password123!`, and Settings will not let anyone change it. Their data is reset each time the app container starts.
 
 If a port is already in use, choose others: `APP_PORT=8090 DB_PORT=5544 docker compose up`.
 
@@ -33,8 +33,8 @@ If a port is already in use, choose others: `APP_PORT=8090 DB_PORT=5544 docker c
 
 | Requirement | In Mirror |
 |---|---|
-| **Authentication** | Sign up, log in and log out, with server-side sessions stored in Postgres and bcrypt password hashes. |
-| **Accounts** | Each person saves and reads back their own profile, linked banks, transactions and spending summaries. |
+| **Authentication** | Sign up, log in and log out, with server-side sessions stored in Postgres and bcrypt password hashes. Changing your password in Settings logs out your other devices. |
+| **Accounts** | Each person saves, edits and reads back their own profile, linked banks, transactions and spending summaries. |
 | **Relationships** | **Money partners.** One person invites, the other accepts, and either can leave at any time. Partners compare totals and percentages, never transactions. |
 
 ![Two partners compared side by side](docs/partners.png)
@@ -94,7 +94,7 @@ All paths start with `/api`.
 
 | Area | Endpoints |
 |---|---|
-| Authentication | `POST /auth/register`, `/auth/login`, `/auth/demo`, `/auth/logout` |
+| Authentication | `POST /auth/register`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/password` |
 | Profile | `GET /me`, `PATCH /me/profile`, `POST /me/onboarding/complete` |
 | Accounts | `GET /accounts`, `DELETE /accounts/:id` |
 | Mono | `POST /mono/exchange`, `POST /mono/:id/sync` |
@@ -131,7 +131,7 @@ The development site is at <http://localhost:5173>. The tests cover sign-up rule
 
 ## What I would do next
 
-Mono webhooks instead of manual syncing, email invites, password reset, profile editing, and browser tests in CI.
+Host it (it is one Docker image plus Postgres, so Render or Railway would work), Mono webhooks instead of manual syncing, email invites, a forgotten-password email, and browser tests in CI.
 
 ---
 

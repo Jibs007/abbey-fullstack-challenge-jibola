@@ -13,6 +13,7 @@ import { AddBankPage, OnboardingBankPage } from './pages/LinkBankPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { PartnersPage } from './pages/PartnersPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 
 const queryClient: QueryClient = new QueryClient({
@@ -46,6 +47,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/link-bank" element={<AddBankPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/partners" element={<PartnersPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

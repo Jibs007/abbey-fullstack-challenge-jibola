@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, Plus, ReceiptText, Tags, Users } from 'lucide-react';
+import { LayoutDashboard, LogOut, Plus, ReceiptText, Settings, Tags, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useLogout, useMe } from '../auth';
 import { useAccounts } from '../data';
@@ -28,12 +28,14 @@ function UserChip() {
   const { data: user } = useMe();
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`;
   return (
-    <div className="mt-auto flex items-center gap-2.5 rounded-xl bg-card p-3">
-      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-edge text-sm font-semibold">{initials}</span>
-      <span className="flex min-w-0 flex-1 flex-col text-sm">
-        <span className="truncate font-medium">{user?.name}</span>
-        <span className="truncate text-xs text-mute">{user?.email}</span>
-      </span>
+    <div className="mt-auto flex items-center gap-1 rounded-xl bg-card p-1.5">
+      <NavLink to="/settings" title="Settings" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 hover:bg-line/60 aria-[current=page]:bg-line/60">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-edge text-sm font-semibold">{initials}</span>
+        <span className="flex min-w-0 flex-1 flex-col text-sm">
+          <span className="truncate font-medium">{user?.name}</span>
+          <span className="flex items-center gap-1 truncate text-xs text-mute"><Settings size={12} aria-hidden />Settings</span>
+        </span>
+      </NavLink>
       <LogoutButton />
     </div>
   );
@@ -91,7 +93,9 @@ function TopBar() {
         <Link to="/link-bank"><Plus aria-hidden />Link bank</Link>
       </Button>
       <ThemeToggle />
-      <LogoutButton />
+      <Button asChild variant="ghost" size="icon">
+        <NavLink to="/settings" aria-label="Settings" title="Settings"><Settings aria-hidden /></NavLink>
+      </Button>
     </header>
   );
 }

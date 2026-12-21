@@ -8,19 +8,20 @@ import { isStrongPassword } from '../../../../shared/password';
 import { config } from '../../config';
 import { db } from '../../db';
 import { HttpError } from '../../middleware/errors';
+import { requireAuth } from '../../middleware/requireAuth';
 import { SESSION_COOKIE } from '../../session';
 import { toPublicUser } from '../me/routes';
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
-const registerBody = z.object({
-  email,
-  password: z
-    .string()
-    .refine(isStrongPassword, 'Use 8+ characters with upper and lower case, a number and a symbol')
-    .refine((p) => Buffer.byteLength(p) <= 72, 'Too long'),
-});
+const newPassword = z
+  .string()
+  .refine(isStrongPassword, 'Use 8+ characters with upper and lower case, a number and a symbol')
+  .refine((p) => Buffer.byteLength(p) <= 72, 'Too long');
+const registerBody = z.object({ email, password: newPassword });
+const passwordBody = z.object({ currentPassword: z.string(), newPassword });
 const loginBody = z.object({ email, password: z.string() });
 
+const DEMO_EMAILS = ['ada', 'tunde', 'chioma', 'zainab'].map((name) => `${name}@example.com`);
 const dummyHash = bcrypt.hashSync('no-such-user', 10);
 
 const limiter = rateLimit({
@@ -77,4 +78,22 @@ authRoutes.post('/demo', limiter, async (req, res) => {
   if (!user) throw new HttpError(503, 'DEMO_NOT_READY', 'Demo data is missing, run npm run db:seed');
   await startSession(req, user.id);
   res.json({ user: toPublicUser(user) });
+});
+
+authRoutes.post('/password', requireAuth, limiter, async (req, res) => {
+  const { currentPassword, newPassword } = passwordBody.parse(req.body);
+  const user = await db.user.findUnique({ where: { id: req.session.userId! } });
+  if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Please log in');
+  if (config.demoMode && DEMO_EMAILS.includes(user.email)) {
+    throw new HttpError(403, 'DEMO_ACCOUNT', 'Demo accounts keep their password so everyone can log in');
+  }
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw new HttpError(400, 'WRONG_PASSWORD', 'Your current password is wrong', 'currentPassword');
+  }
+  if (currentPassword === newPassword) {
+    throw new HttpError(400, 'SAME_PASSWORD', 'Choose a password you are not already using', 'newPassword');
+  }
+  await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(newPassword, 10) } });
+  await db.$executeRaw`DELETE FROM "session" WHERE sess->>'userId' = ${user.id} AND sid <> ${req.sessionID}`;
+  res.status(204).end();
 });

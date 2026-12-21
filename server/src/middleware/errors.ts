@@ -6,6 +6,7 @@ export class HttpError extends Error {
     public status: number,
     public code: string,
     message: string,
+    public field?: string,
   ) {
     super(message);
   }
@@ -21,7 +22,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     return;
   }
   if (err instanceof HttpError) {
-    res.status(err.status).json({ error: { code: err.code, message: err.message } });
+    res.status(err.status).json({ error: { code: err.code, message: err.message, field: err.field } });
     return;
   }
   if (err.expose && err.status < 500) {

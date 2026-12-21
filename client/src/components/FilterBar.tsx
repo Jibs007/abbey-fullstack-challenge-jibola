@@ -8,7 +8,7 @@ import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
-function CustomRange({ filters }: { filters: Filters }) {
+export function CustomRange({ filters }: { filters: Filters }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
 
@@ -64,7 +64,7 @@ export function PeriodFilter({ filters }: { filters: Filters }) {
   );
 }
 
-export function FilterBar({ filters, accounts }: { filters: Filters; accounts: Account[] }) {
+export function FilterBar({ filters, accounts, periods = true }: { filters: Filters; accounts: Account[]; periods?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
       <Select value={filters.account} onValueChange={filters.setAccount}>
@@ -76,7 +76,7 @@ export function FilterBar({ filters, accounts }: { filters: Filters; accounts: A
           ))}
         </SelectContent>
       </Select>
-      <PeriodFilter filters={filters} />
+      {periods ? <PeriodFilter filters={filters} /> : <CustomRange filters={filters} />}
     </div>
   );
 }

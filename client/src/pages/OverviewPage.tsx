@@ -125,7 +125,7 @@ export function OverviewPage() {
           <h1 className="text-[32px]">Overview</h1>
           <p className="mt-1 text-[15px] text-soft">Hi {user?.firstName}, here's where your money went.</p>
         </div>
-        {accounts.length > 0 && <FilterBar filters={{ ...filters, account }} accounts={accounts} />}
+        {accounts.length > 0 && <FilterBar filters={{ ...filters, account }} accounts={accounts} periods={false} />}
       </header>
       {banks.isPending && <Skeleton className="h-36" />}
       {banks.isError && <ErrorNote error={banks.error} retry={banks.refetch} />}
@@ -140,7 +140,7 @@ export function OverviewPage() {
       {banks.data && accounts.length > 0 && (
         <>
           <Balances accounts={accounts} total={banks.data.totalBalanceKobo} selected={selected} />
-          <SpendCards account={account} selected={filters.period} />
+          <SpendCards account={account} selected={filters.period} onSelect={filters.setPeriod} />
           <div className="grid gap-4 lg:grid-cols-2">
             <MoneyInOut account={account} />
             <WhereItWent filters={filters} account={account} />
