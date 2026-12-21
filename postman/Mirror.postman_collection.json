@@ -37,16 +37,8 @@
       "item": [
         {
           "name": "Not logged in (401)",
+          "protocolProfileBehavior": { "disableCookies": true },
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.cookies.jar().clear(pm.collectionVariables.get('baseUrl'), () => {});"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
