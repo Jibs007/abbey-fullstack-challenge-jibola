@@ -18,7 +18,7 @@ Mirror runs on your own computer; there is no hosted copy. The first start takes
 
 | Demo login           | Why it is useful                                                       |
 | -------------------- | ---------------------------------------------------------------------- |
-| `ada@example.com`    | Christantus, the demo account. Partners with Tunde, invited by Chioma. |
+| `chris@mirror.com`   | Christantus, the demo account. Partners with Tunde, invited by Chioma. |
 | `tunde@example.com`  | Shares amounts with Christantus, not only percentages.                 |
 | `chioma@example.com` | Has invited Christantus and is waiting for an answer.                  |
 | `zainab@example.com` | Nobody's partner. Christantus is refused Zainab's numbers.             |

@@ -24,24 +24,24 @@ async function demoUser(email: string, firstName: string, lastName: string) {
   return user;
 }
 
-const ada = await demoUser('ada@example.com', 'Christantus', 'Odimma');
+const chris = await demoUser('chris@mirror.com', 'Christantus', 'Odimma');
 const tunde = await demoUser('tunde@example.com', 'Tunde', 'Bello');
 const zainab = await demoUser('zainab@example.com', 'Zainab', 'Musa');
 const chioma = await demoUser('chioma@example.com', 'Chioma', 'Nwosu');
 
-const demoIds = [ada.id, tunde.id, zainab.id, chioma.id];
+const demoIds = [chris.id, tunde.id, zainab.id, chioma.id];
 await db.partnership.deleteMany({
   where: { requesterId: { in: demoIds }, addresseeId: { in: demoIds } },
 });
 await db.partnership.create({
   data: {
-    requesterId: ada.id,
+    requesterId: chris.id,
     addresseeId: tunde.id,
     status: 'ACCEPTED',
     respondedAt: new Date(),
     addresseeShare: 'TOTALS',
   },
 });
-await db.partnership.create({ data: { requesterId: chioma.id, addresseeId: ada.id } });
+await db.partnership.create({ data: { requesterId: chioma.id, addresseeId: chris.id } });
 await db.$disconnect();
-console.log('Seeded ada@example.com, tunde@example.com, chioma@example.com and zainab@example.com (password: Password123!)');
+console.log('Seeded chris@mirror.com, tunde@example.com, chioma@example.com and zainab@example.com (password: Password123!)');

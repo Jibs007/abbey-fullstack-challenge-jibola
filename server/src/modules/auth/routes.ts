@@ -21,7 +21,7 @@ const registerBody = z.object({ email, password: newPassword });
 const passwordBody = z.object({ currentPassword: z.string(), newPassword });
 const loginBody = z.object({ email, password: z.string() });
 
-const DEMO_EMAILS = ['ada', 'tunde', 'chioma', 'zainab'].map((name) => `${name}@example.com`);
+const DEMO_EMAILS = ['chris@mirror.com', 'tunde@example.com', 'chioma@example.com', 'zainab@example.com'];
 const dummyHash = bcrypt.hashSync('no-such-user', 10);
 
 const limiter = rateLimit({
@@ -74,7 +74,7 @@ authRoutes.post('/logout', async (req, res) => {
 
 authRoutes.post('/demo', limiter, async (req, res) => {
   if (!config.demoMode) throw new HttpError(404, 'NOT_FOUND', 'No such endpoint');
-  const user = await db.user.findUnique({ where: { email: 'ada@example.com' } });
+  const user = await db.user.findUnique({ where: { email: 'chris@mirror.com' } });
   if (!user) throw new HttpError(503, 'DEMO_NOT_READY', 'Demo data is missing, run npm run db:seed');
   await startSession(req, user.id);
   res.json({ user: toPublicUser(user) });
