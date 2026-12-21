@@ -28,7 +28,7 @@ export function MirrorCursor() {
       width="20"
       height="26"
       viewBox="0 0 20 26"
-      className="pointer-events-none fixed top-0 left-0 z-50 origin-top-left overflow-visible opacity-0 drop-shadow-[0_0_10px_rgb(182_242_61/0.55)] transition-opacity duration-200"
+      className="pointer-events-none fixed top-0 left-0 z-50 max-lg:hidden origin-top-left overflow-visible opacity-0 drop-shadow-[0_0_10px_rgb(182_242_61/0.55)] transition-opacity duration-200"
     >
       <path d="M0 0v18.5l4.6-4.3 3 7 3.4-1.5-3-6.8h6.3z" fill="#B6F23D" stroke="#0B0D0C" strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
