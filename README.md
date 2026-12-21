@@ -1,8 +1,6 @@
 # Mirror
 
-**Your bank shows you a list. Mirror shows you what it adds up to.**
-
-Mirror is a money tracker for Nigerian bank accounts. Link your banks through [Mono](https://mono.co), see where your money goes, and compare habits with someone you trust without showing them a single transaction.
+Mirror is a money tracker for Nigerian bank accounts. Link your banks through [Mono](https://mono.co), see where your money goes, and compare habits with someone you trust without showing them your single transactions.
 
 ![Mirror overview screen](docs/overview.png)
 
@@ -11,8 +9,8 @@ Mirror is a money tracker for Nigerian bank accounts. Link your banks through [M
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). No keys or setup file are needed.
 
 ```bash
-git clone https://github.com/Jibs007/abbey-fullstack-challenge.git
-cd abbey-fullstack-challenge
+git clone https://github.com/Jibs007/abbey-fullstack-challenge-jibola.git
+cd abbey-fullstack-challenge-jibola
 docker compose up
 ```
 
@@ -132,7 +130,7 @@ The development site is at <http://localhost:5173>. The tests cover sign-up rule
 ## What I would do next
 
 Host it (it is one Docker image plus Postgres, so Render or Railway would work), Mono webhooks instead of manual syncing, email invites, a forgotten-password email, and browser tests in CI.
-
+Build a V2 with more features and a working mono account to properly assess your data.
 ---
 
 Bank logos are from [nigerianbanks.xyz](https://nigerianbanks.xyz) and belong to their banks.
