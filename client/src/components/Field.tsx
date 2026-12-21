@@ -1,5 +1,6 @@
-import type { LucideIcon } from 'lucide-react';
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -23,13 +24,32 @@ function Shell({ id, label, error, hint, children }: Shared & { id: string; chil
   );
 }
 
-export function Field({ label, error, hint, icon: Icon, ...input }: Shared & ComponentProps<'input'> & { icon?: LucideIcon }) {
+export function Field({ label, error, hint, icon: Icon, type, ...input }: Shared & ComponentProps<'input'> & { icon?: LucideIcon }) {
   const { id, control } = useField({ label, error, hint });
+  const [visible, setVisible] = useState(false);
+  const isPassword = type === 'password';
   return (
     <Shell {...{ id, label, error, hint }}>
       <div className="relative">
         {Icon && <Icon size={18} aria-hidden className="pointer-events-none absolute top-1/2 left-4 z-10 -translate-y-1/2 text-mute" />}
-        <Input {...control} className={Icon && 'pl-11'} {...input} />
+        <Input
+          {...control}
+          type={isPassword && visible ? 'text' : type}
+          className={`${Icon ? 'pl-11' : ''} ${isPassword ? 'pr-12 [&::-ms-reveal]:hidden' : ''}`}
+          {...input}
+        />
+        {isPassword && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+            onClick={() => setVisible(!visible)}
+            className="absolute top-1/2 right-1.5 -translate-y-1/2 text-mute"
+          >
+            {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+          </Button>
+        )}
       </div>
     </Shell>
   );
