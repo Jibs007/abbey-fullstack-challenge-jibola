@@ -120,7 +120,7 @@ export function OverviewPage() {
   return (
     <>
       <title>Overview · Mirror</title>
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4 min-[900px]:sticky min-[900px]:top-0 min-[900px]:z-10 min-[900px]:-ml-10 min-[900px]:-mr-16 min-[900px]:-mt-8 min-[900px]:border-b min-[900px]:border-line min-[900px]:bg-ink/70 min-[900px]:pl-10 min-[900px]:pr-16 min-[900px]:pt-8 min-[900px]:pb-4 min-[900px]:backdrop-blur-xl min-[900px]:backdrop-saturate-150">
         <div>
           <h1 className="text-[32px]">Overview</h1>
           <p className="mt-1 text-[15px] text-soft">Hi {user?.firstName}, here's where your money went.</p>

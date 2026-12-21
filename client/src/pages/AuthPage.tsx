@@ -55,10 +55,10 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
   const general = failure && field !== 'email' && field !== 'password' ? failure.message : undefined;
 
   return (
-    <div className="flex min-h-dvh flex-wrap">
+    <div className="flex min-h-dvh flex-wrap lg:h-dvh lg:flex-nowrap">
       <title>{signup ? 'Sign up · Mirror' : 'Log in · Mirror'}</title>
       <MirrorCursor />
-      <section className="order-2 flex flex-[1_1_520px] flex-col gap-10 border-line bg-panel px-6 py-10 sm:px-16 sm:py-12 lg:order-1 lg:border-r">
+      <section className="order-2 flex flex-[1_1_520px] flex-col gap-8 border-line bg-panel px-6 py-10 sm:px-16 lg:order-1 lg:overflow-y-auto lg:border-r">
         <MirrorLogo className="max-lg:!hidden" />
         <Showcase />
         <p className="mt-auto flex items-center gap-2 text-[13px] text-mute">
@@ -67,7 +67,7 @@ export function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
         </p>
       </section>
 
-      <main className="relative order-1 flex flex-[1_1_440px] flex-col items-center justify-center gap-10 px-6 py-10 sm:px-16 sm:py-12 lg:order-2">
+      <main className="relative order-1 flex flex-[1_1_440px] flex-col items-center justify-center-safe gap-10 px-6 py-10 sm:px-16 sm:py-12 lg:order-2 lg:overflow-y-auto">
         <div className="absolute top-6 right-6"><ThemeToggle /></div>
         <MirrorLogo className="self-start lg:!hidden" />
         <form noValidate onSubmit={onSubmit} onChange={(event) => clearError((event.target as Element).getAttribute('name') ?? '')} className="flex w-full max-w-[400px] flex-col gap-5">

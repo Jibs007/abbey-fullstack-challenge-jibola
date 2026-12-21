@@ -90,7 +90,7 @@ export function Showcase() {
   }, [active, playing, hovered]);
 
   return (
-    <div className="flex flex-1 flex-col gap-8" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <div className="flex flex-1 flex-col gap-6" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div className="grid">
         {SLIDES.map(({ icon: Icon, title, text, caption, card }, i) => (
           <div
@@ -101,7 +101,7 @@ export function Showcase() {
           >
             <div className="flex max-w-[520px] flex-col gap-4">
               <span className="grid size-11 place-items-center rounded-xl bg-lime/10 text-brand"><Icon size={22} aria-hidden /></span>
-              <h1 className="text-4xl leading-[1.08] sm:text-5xl">{title}</h1>
+              <h1 className="text-4xl leading-[1.08] sm:text-5xl [@media(max-height:820px)]:text-4xl!">{title}</h1>
               <p className="text-[17px] leading-relaxed text-soft">{text}</p>
             </div>
             <div className="flex w-full max-w-[420px] flex-col gap-3.5 rounded-[20px] border border-line bg-card p-6">

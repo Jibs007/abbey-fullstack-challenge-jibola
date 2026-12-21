@@ -114,8 +114,8 @@ export function AppLayout() {
     <div className="relative min-h-dvh min-[900px]:flex">
       <Sidebar />
       <TopBar />
-      <div className="absolute top-4 right-10 max-[900px]:hidden"><ThemeToggle /></div>
-      <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 pt-5 pb-24 sm:gap-6 sm:px-10 sm:pt-8 min-[900px]:pb-8"><Outlet /></main>
+      <div className="fixed top-4 right-3 z-30 overflow-hidden rounded-full bg-ink/70 backdrop-blur-xl max-[900px]:hidden"><ThemeToggle /></div>
+      <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 pt-5 pb-24 sm:gap-6 sm:px-10 sm:pt-8 min-[900px]:pr-16! min-[900px]:pb-8"><Outlet /></main>
       <TabBar />
     </div>
   );
