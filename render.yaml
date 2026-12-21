@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: mirror
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    dockerCommand: sh -c "npm run db:migrate && npm run db:seed && npm start"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mirror-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: MONO_PUBLIC_KEY
+        sync: false
+      - key: MONO_SECRET_KEY
+        sync: false
+
+databases:
+  - name: mirror-db
+    plan: free
+    region: frankfurt
+    databaseName: mirror
+    user: mirror
