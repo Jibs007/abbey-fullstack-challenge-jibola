@@ -16,12 +16,12 @@ docker compose up
 
 Mirror runs on your own computer; there is no hosted copy. The first start takes a few minutes. When you see `Mirror on http://localhost:8080`, open <http://localhost:8080> and click **Use demo account**.
 
-| Demo login | Why it is useful |
-|---|---|
-| `ada@example.com` | The demo account. Partners with Tunde, and has an invite from Chioma. |
-| `tunde@example.com` | Shares amounts with Ada, not only percentages. |
-| `chioma@example.com` | Has invited Ada and is waiting for an answer. |
-| `zainab@example.com` | Nobody's partner. Ada is refused if she asks for Zainab's numbers. |
+| Demo login           | Why it is useful                                                      |
+| -------------------- | --------------------------------------------------------------------- |
+| `ada@example.com`    | The demo account. Partners with Tunde, and has an invite from Chioma. |
+| `tunde@example.com`  | Shares amounts with Ada, not only percentages.                        |
+| `chioma@example.com` | Has invited Ada and is waiting for an answer.                         |
+| `zainab@example.com` | Nobody's partner. Ada is refused if she asks for Zainab's numbers.    |
 
 The password for all four is `Password123!`, and Settings will not let anyone change it. Their data is reset each time the app container starts.
 
@@ -31,11 +31,11 @@ If a port is already in use, choose others: `APP_PORT=8090 DB_PORT=5544 docker c
 
 ![Mirror overview screen](docs/overview.png)
 
-| Requirement | In Mirror |
-|---|---|
+| Requirement        | In Mirror                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Authentication** | Sign up, log in and log out, with server-side sessions stored in Postgres and bcrypt password hashes. Changing your password in Settings logs out your other devices. |
-| **Accounts** | Each person saves, edits and reads back their own profile, linked banks, transactions and spending summaries. |
-| **Relationships** | **Money partners.** One person invites, the other accepts, and either can leave at any time. Partners compare totals and percentages, never transactions. |
+| **Accounts**       | Each person saves, edits and reads back their own profile, linked banks, transactions and spending summaries.                                                         |
+| **Relationships**  | **Money partners.** One person invites, the other accepts, and either can leave at any time. Partners compare totals and percentages, never transactions.             |
 
 ![Two partners compared side by side](docs/partners.png)
 
@@ -64,13 +64,13 @@ flowchart LR
   A -->|"Secret key stays on the server"| M["Mono API"]
 ```
 
-| Decision | Why |
-|---|---|
-| Server-side sessions, not tokens in the browser | Logging out really ends the session, and page scripts cannot read the cookie. |
-| Money stored as whole kobo | No rounding errors from decimals. |
-| Partner numbers are worked out on the server | The API never sends a partner's transactions, banks or balances, so there is nothing to hide in the browser. |
-| Categories come from simple rules the user can correct | Easy to explain, and "always for this narration" lets each person teach Mirror. |
-| One app serves the API and the website | One thing to start, and no cross-site cookie setup. |
+| Decision                                               | Why                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Server-side sessions, not tokens in the browser        | Logging out really ends the session, and page scripts cannot read the cookie.                                |
+| Money stored as whole kobo                             | No rounding errors from decimals.                                                                            |
+| Partner numbers are worked out on the server           | The API never sends a partner's transactions, banks or balances, so there is nothing to hide in the browser. |
+| Categories come from simple rules the user can correct | Easy to explain, and "always for this narration" lets each person teach Mirror.                              |
+| One app serves the API and the website                 | One thing to start, and no cross-site cookie setup.                                                          |
 
 ```
 client/   React app
@@ -92,16 +92,16 @@ Import [`postman/Mirror.postman_collection.json`](postman/Mirror.postman_collect
 
 All paths start with `/api`.
 
-| Area | Endpoints |
-|---|---|
-| Authentication | `POST /auth/register`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/password` |
-| Profile | `GET /me`, `PATCH /me/profile`, `POST /me/onboarding/complete` |
-| Accounts | `GET /accounts`, `DELETE /accounts/:id` |
-| Mono | `POST /mono/exchange`, `POST /mono/:id/sync` |
-| Transactions | `GET /transactions`, `PATCH /transactions/:id`, `DELETE /transactions` |
-| Summaries | `GET /summary`, `GET /summary/cards` |
-| Partners | `GET /partners`, `POST /partners/invite`, `POST /partners/:id/accept`, `PATCH /partners/:id`, `DELETE /partners/:id`, `GET /partners/:userId/compare` |
-| Practice data | `POST /practice/generate` |
+| Area           | Endpoints                                                                                                                                             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication | `POST /auth/register`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/password`                                                                  |
+| Profile        | `GET /me`, `PATCH /me/profile`, `POST /me/onboarding/complete`                                                                                        |
+| Accounts       | `GET /accounts`, `DELETE /accounts/:id`                                                                                                               |
+| Mono           | `POST /mono/exchange`, `POST /mono/:id/sync`                                                                                                          |
+| Transactions   | `GET /transactions`, `PATCH /transactions/:id`, `DELETE /transactions`                                                                                |
+| Summaries      | `GET /summary`, `GET /summary/cards`                                                                                                                  |
+| Partners       | `GET /partners`, `POST /partners/invite`, `POST /partners/:id/accept`, `PATCH /partners/:id`, `DELETE /partners/:id`, `GET /partners/:userId/compare` |
+| Practice data  | `POST /practice/generate`                                                                                                                             |
 
 ## Develop and test
 
@@ -129,10 +129,6 @@ The development site is at <http://localhost:5173>. The tests cover sign-up rule
 - If you share amounts, a partner who checks before and after you spend could work out the size of a purchase. Percentages only is the safer default.
 - Narrations made up only of numbers cannot be remembered with "always".
 
-## What I would do next
-
-Host it (it is one Docker image plus Postgres, so Render or Railway would work), Mono webhooks instead of manual syncing, email invites, a forgotten-password email, and browser tests in CI.
-Build a V2 with more features and a working mono account to properly assess your data.
 ---
 
 Bank logos are from [nigerianbanks.xyz](https://nigerianbanks.xyz) and belong to their banks.
