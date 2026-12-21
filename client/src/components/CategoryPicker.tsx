@@ -11,13 +11,12 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 type Correction = { id: string; category: string; applyToSimilar: boolean };
 
-export function useCorrection(onSaved?: (correction: Correction) => void) {
+export function useCorrection() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...body }: Correction) =>
       api<{ updated: number }>('PATCH', `/transactions/${id}`, body),
     onSuccess: ({ updated }, correction) => {
-      onSaved?.(correction);
       toast.success(`Moved ${updated} ${updated === 1 ? 'transaction' : 'transactions'} to ${CATEGORY_STYLE[correction.category].label}`);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: ['transactions'] }),

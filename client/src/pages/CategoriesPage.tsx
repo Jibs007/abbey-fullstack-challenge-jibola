@@ -58,28 +58,24 @@ function ByCategory({ rows, account, search }: { rows: Summary['byCategory']; ac
   );
 }
 
-type Sorted = { tx: Transaction; category: string; always: boolean };
-
-function UnsortedRow({ tx, sorted, onSorted }: { tx: Transaction; sorted?: Sorted; onSorted: (sorted: Sorted) => void }) {
+function UnsortedRow({ tx }: { tx: Transaction }) {
   const [always, setAlways] = useState(false);
-  const correction = useCorrection(({ category, applyToSimilar }) => onSorted({ tx, category, always: applyToSimilar }));
+  const correction = useCorrection();
   const id = useId();
 
-  const save = (category: string, applyToSimilar: boolean) =>
-    correction.mutate(
-      { id: tx.id, category, applyToSimilar },
-      { onError: () => setAlways(sorted?.always ?? false) },
-    );
-
   return (
-    <li className={`flex flex-col gap-2.5 rounded-xl border p-4 ${sorted ? 'border-brand/40 bg-brand/5' : 'border-line bg-ink'}`}>
+    <li className="flex flex-col gap-2.5 rounded-xl border border-line bg-ink p-4">
       <div className="flex justify-between gap-3">
         <span className="text-sm font-medium wrap-anywhere">{tx.narration}</span>
         <span className="shrink-0 font-display text-[15px] font-semibold">{tx.type === 'CREDIT' && '+'}{naira(tx.amountKobo)}</span>
       </div>
       <p className="text-xs text-mute">{[tx.bankLink?.institutionName, dayHeading(lagosDay(tx.date))].filter(Boolean).join(' · ')}</p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <Select value={sorted?.category ?? ''} disabled={correction.isPending} onValueChange={(category) => save(category, always)}>
+        <Select
+          value={correction.isPending ? correction.variables.category : ''}
+          disabled={correction.isPending}
+          onValueChange={(category) => correction.mutate({ id: tx.id, category, applyToSimilar: always })}
+        >
           <SelectTrigger aria-label={`Category for ${tx.narration}`} className="min-w-44"><SelectValue placeholder="Choose category…" /></SelectTrigger>
           <SelectContent position="popper" className="max-h-72">
             {choicesFor(tx.type).map((category) => <SelectItem key={category} value={category}>{CATEGORY_STYLE[category].label}</SelectItem>)}
@@ -87,34 +83,22 @@ function UnsortedRow({ tx, sorted, onSorted }: { tx: Transaction; sorted?: Sorte
         </Select>
         {tx.canApplyToSimilar && (
           <span className="flex items-center gap-2 text-[13px] text-soft">
-            <Checkbox
-              id={id}
-              checked={always}
-              disabled={correction.isPending || sorted?.always}
-              onCheckedChange={(checked) => {
-                setAlways(checked === true);
-                if (checked === true && sorted) save(sorted.category, true);
-              }}
-            />
+            <Checkbox id={id} checked={always} disabled={correction.isPending} onCheckedChange={(checked) => setAlways(checked === true)} />
             <label htmlFor={id}>Always for this narration</label>
           </span>
         )}
-        {sorted && <span className="text-[13px] font-medium text-brand">✓ Moved to {CATEGORY_STYLE[sorted.category].label}</span>}
       </div>
     </li>
   );
 }
 
 function NeedsHelp({ account, range }: { account: string; range: Filters['range'] }) {
-  const [done, setDone] = useState<Sorted[]>([]);
   const list = useTransactions({ ...range, account, category: 'other' });
   if (list.isPending) return <Skeleton className="h-96" />;
   if (list.isError && !list.data) return <ErrorNote error={list.error} retry={list.refetch} />;
 
-  const loaded = list.data.pages.flatMap((page) => page.items);
-  const waiting = loaded.filter((tx) => !done.some((item) => item.tx.id === tx.id));
-  const left = list.data.pages[0].total - (loaded.length - waiting.length);
-  const rows = [...waiting, ...done.map((item) => item.tx)].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const rows = list.data.pages.flatMap((page) => page.items);
+  const left = list.data.pages[0].total;
 
   return (
     <section className={`${card} border-brand/30`}>
@@ -123,22 +107,15 @@ function NeedsHelp({ account, range }: { account: string; range: Filters['range'
         <span role="status" className="rounded-full bg-brand/10 px-2.5 py-1 text-[13px] font-semibold text-brand">{left ? `${left} left` : 'All sorted'}</span>
       </div>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-sm text-mute">Nothing to sort. Mirror understood everything this period.</p>
+        <p className="py-10 text-center text-sm text-mute">Nothing left to sort for this period.</p>
       ) : (
         <>
           <p className="text-sm leading-relaxed text-soft">
             Mirror couldn't tell what these were, so they're in Other. Pick a category and we'll move them. Tick "always" first and
-            Mirror will remember it for that narration.
+            Mirror will sort the matching ones too, now and in future.
           </p>
           <ul className="flex flex-col gap-3">
-            {rows.map((tx) => (
-              <UnsortedRow
-                key={tx.id}
-                tx={tx}
-                sorted={done.find((item) => item.tx.id === tx.id)}
-                onSorted={(sorted) => setDone((before) => [...before.filter((item) => item.tx.id !== tx.id), sorted])}
-              />
-            ))}
+            {rows.map((tx) => <UnsortedRow key={tx.id} tx={tx} />)}
           </ul>
           {list.hasNextPage && (
             <Button variant="outline" className="self-center" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>

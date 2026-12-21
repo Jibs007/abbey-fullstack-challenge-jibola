@@ -16,12 +16,12 @@ docker compose up
 
 Mirror runs on your own computer; there is no hosted copy. The first start takes a few minutes. When you see `Mirror on http://localhost:8080`, open <http://localhost:8080> and click **Use demo account**.
 
-| Demo login           | Why it is useful                                                      |
-| -------------------- | --------------------------------------------------------------------- |
-| `ada@example.com`    | The demo account. Partners with Tunde, and has an invite from Chioma. |
-| `tunde@example.com`  | Shares amounts with Ada, not only percentages.                        |
-| `chioma@example.com` | Has invited Ada and is waiting for an answer.                         |
-| `zainab@example.com` | Nobody's partner. Ada is refused if she asks for Zainab's numbers.    |
+| Demo login           | Why it is useful                                                       |
+| -------------------- | ---------------------------------------------------------------------- |
+| `ada@example.com`    | Christantus, the demo account. Partners with Tunde, invited by Chioma. |
+| `tunde@example.com`  | Shares amounts with Christantus, not only percentages.                 |
+| `chioma@example.com` | Has invited Christantus and is waiting for an answer.                  |
+| `zainab@example.com` | Nobody's partner. Christantus is refused Zainab's numbers.             |
 
 The password for all four is `Password123!`, and Settings will not let anyone change it. Their data is reset each time the app container starts.
 

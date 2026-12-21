@@ -133,17 +133,21 @@ test('accounts, filters, paging and category corrections', async () => {
   expect(seen.size).toBe(all.total);
 
   const unsorted = await list('category=other');
-  expect(unsorted.total).toBe(4);
+  expect(unsorted.total).toBe(5);
   const pg = (await list('q=pg0')).items[0];
   expect((await other.call('PATCH', `/transactions/${pg.id}`, { category: 'food' })).status).toBe(404);
   expect((await owner.call('PATCH', `/transactions/${pg.id}`, { category: 'nonsense' })).status).toBe(400);
   expect((await owner.call('PATCH', `/transactions/${pg.id}`, { category: 'bills', applyToSimilar: true })).body.updated).toBe(1);
 
+  const web = (await list('q=koravend')).items[0];
+  expect(web.canApplyToSimilar).toBe(true);
+  expect((await owner.call('PATCH', `/transactions/${web.id}`, { category: 'bills', applyToSimilar: true })).body.updated).toBe(2);
+
   const bolt = await list('q=bolt%20ride');
   const moved = await owner.call('PATCH', `/transactions/${bolt.items[0].id}`, { category: 'savings', applyToSimilar: true });
   expect(moved.body.updated).toBe(bolt.total);
   await owner.call('POST', '/practice/generate', { months: 2 });
-  expect((await list('category=other')).total).toBe(3);
+  expect((await list('category=other')).total).toBe(2);
   expect((await list('q=bolt%20ride')).items.every((t: { category: string }) => t.category === 'savings')).toBe(true);
   const theirs = (await other.call('GET', `/transactions?${range}&q=bolt%20ride`)).body.items;
   expect(theirs.every((t: { category: string }) => t.category === 'transport')).toBe(true);

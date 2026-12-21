@@ -4,8 +4,7 @@ import { resetPractice } from '../src/modules/practice/service';
 
 const passwordHash = await bcrypt.hash('Password123!', 10);
 
-async function demoUser(firstName: string, lastName: string) {
-  const email = `${firstName.toLowerCase()}@example.com`;
+async function demoUser(email: string, firstName: string, lastName: string) {
   const details = {
     passwordHash, firstName, lastName,
     name: `${firstName} ${lastName}`,
@@ -25,10 +24,10 @@ async function demoUser(firstName: string, lastName: string) {
   return user;
 }
 
-const ada = await demoUser('Ada', 'Obi');
-const tunde = await demoUser('Tunde', 'Bello');
-const zainab = await demoUser('Zainab', 'Musa');
-const chioma = await demoUser('Chioma', 'Nwosu');
+const ada = await demoUser('ada@example.com', 'Christantus', 'Odimma');
+const tunde = await demoUser('tunde@example.com', 'Tunde', 'Bello');
+const zainab = await demoUser('zainab@example.com', 'Zainab', 'Musa');
+const chioma = await demoUser('chioma@example.com', 'Chioma', 'Nwosu');
 
 const demoIds = [ada.id, tunde.id, zainab.id, chioma.id];
 await db.partnership.deleteMany({

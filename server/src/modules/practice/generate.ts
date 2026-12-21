@@ -28,8 +28,16 @@ const MONTHLY: [number, string, number][] = [
 const UNSORTED: [number, string, number][] = [
   [0, '0000132312091322 REV', 26.88],
   [1, 'PG00001', 5000],
-  [4, 'WEB PMT REF 77812009', 9500],
+  [4, 'WEB PMT REF 77812009 KORAVEND', 9500],
+  [5, 'WEB PMT REF 77940316 KORAVEND', 12500],
   [6, 'MC LOC 4420 VI LAG', 7723],
+];
+
+const TODAY: [number, TxType, string, number][] = [
+  [0.8, 'CREDIT', 'NIP TRF FROM FUNKE A.', 25000],
+  [0.86, 'DEBIT', 'BOLT RIDE LAGOS', 3200],
+  [0.92, 'DEBIT', 'POS PURCHASE CHICKEN REPUBLIC LEKKI', 5800],
+  [0.97, 'DEBIT', 'JUMIA ORDER', 14500],
 ];
 
 function seededRandom(seed: string) {
@@ -96,6 +104,13 @@ export function generatePractice(seed: string, months: number, now = new Date())
   for (const [daysAgo, narration, naira] of UNSORTED) {
     const date = new Date(now.getTime() - daysAgo * DAY_MS - 60_000);
     txs.push({ type: 'DEBIT', amountKobo: BigInt(Math.round(naira * 100)), narration, category: 'other', date, bank: daysAgo < 3 ? 0 : 1 });
+  }
+
+  const today = startOfLagosDay(lagosDay(now)).getTime();
+  for (const [partOfDay, type, narration, naira] of TODAY) {
+    const date = new Date(today + partOfDay * (now.getTime() - today));
+    const amountKobo = BigInt(Math.round((naira * budgetScale) / 50) * 5000);
+    txs.push({ type, amountKobo, narration, category: categorise(narration, type), date, bank: 0 });
   }
 
   const balance = (min: number, max: number) => BigInt(Math.round(between(min, max) * 100));
