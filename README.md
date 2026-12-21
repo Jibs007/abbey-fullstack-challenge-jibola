@@ -2,7 +2,7 @@
 
 Mirror is a money tracker for Nigerian bank accounts. Link your banks through [Mono](https://mono.co), see where your money goes, and compare habits with someone you trust without showing them your single transactions.
 
-![Mirror overview screen](docs/overview.png)
+![Mirror login screen](docs/login.png)
 
 ## Run it
 
@@ -28,6 +28,8 @@ The password for all four is `Password123!`, and Settings will not let anyone ch
 If a port is already in use, choose others: `APP_PORT=8090 DB_PORT=5544 docker compose up`.
 
 ## How it meets the brief
+
+![Mirror overview screen](docs/overview.png)
 
 | Requirement | In Mirror |
 |---|---|
